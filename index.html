@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Battle Bits Trivia</title>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <style>
+    /* ── Theme variables ── */
+    :root {
+      --bg-primary: #130b21;
+      --bg-gradient: radial-gradient(ellipse at center, #1e1136 0%, #130b21 100%);
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --bg-card-hover: rgba(139, 92, 246, 0.12);
+      --border-card: rgba(255, 255, 255, 0.12);
+      --border-subtle: rgba(139, 92, 246, 0.2);
+
+      --text-primary: #f0ecf5;
+      --text-secondary: #c4b5d6;
+      --text-muted: #8a7a9e;
+      --text-faint: #6a5a7e;
+
+      --accent: #a855f7;
+      --accent-bright: #c084fc;
+      --accent-hover: #7c3aed;
+      --accent-bg: rgba(168, 85, 247, 0.15);
+
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.15);
+      --green-letter: #059669;
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.15);
+      --red-letter: #dc2626;
+      --yellow: #fbbf24;
+      --orange: #fb923c;
+      --pink: #f472b6;
+
+      --timer-gradient: linear-gradient(90deg, #a855f7, #c084fc);
+      --timer-warning: linear-gradient(90deg, #fb923c, #f87171);
+      --timer-expired: #f87171;
+      --timer-track: rgba(255, 255, 255, 0.08);
+
+      --letter-bg: rgba(255, 255, 255, 0.1);
+      --scoreboard-bg: rgba(255, 255, 255, 0.04);
+      --footer-color: #6a5a7e;
+      --footer-border: rgba(139, 92, 246, 0.12);
+    }
+
+    body.light {
+      --bg-primary: #f5f3f8;
+      --bg-gradient: linear-gradient(180deg, #f5f3f8 0%, #ede8f5 100%);
+      --bg-card: #ffffff;
+      --bg-card-hover: rgba(124, 58, 237, 0.06);
+      --border-card: #d6d0e0;
+      --border-subtle: #d6d0e0;
+
+      --text-primary: #1e1136;
+      --text-secondary: #4a3d5e;
+      --text-muted: #7a6d8e;
+      --text-faint: #a098ae;
+
+      --accent: #7c3aed;
+      --accent-bright: #6d28d9;
+      --accent-hover: #5b21b6;
+      --accent-bg: rgba(124, 58, 237, 0.08);
+
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.1);
+      --green-letter: #fff;
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --red-letter: #fff;
+      --yellow: #d97706;
+      --orange: #ea580c;
+      --pink: #db2777;
+
+      --timer-gradient: linear-gradient(90deg, #7c3aed, #a855f7);
+      --timer-warning: linear-gradient(90deg, #ea580c, #dc2626);
+      --timer-expired: #dc2626;
+      --timer-track: #e2dce8;
+
+      --letter-bg: #ede8f5;
+      --scoreboard-bg: #f9f7fc;
+      --footer-color: #a098ae;
+      --footer-border: #e2dce8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.3s, color 0.3s;
+      padding-bottom: 200px;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      letter-spacing: 1px;
+    }
+
+    header .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.3rem;
+    }
+
+    /* Theme toggle */
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .theme-toggle span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .theme-toggle span.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .theme-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      cursor: pointer;
+    }
+
+    .theme-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .theme-switch .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      border-radius: 26px;
+      transition: 0.3s;
+    }
+
+    .theme-switch .slider::before {
+      content: '';
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    .theme-switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* Money ladder */
+    .money-ladder {
+      position: fixed;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+    }
+
+    .money-ladder .step {
+      padding: 0.3rem 0.8rem;
+      border-radius: 4px;
+      text-align: right;
+      color: var(--text-faint);
+      transition: all 0.3s;
+    }
+
+    .money-ladder .step.current {
+      color: var(--accent-bright);
+      font-weight: bold;
+      background: var(--accent-bg);
+    }
+
+    .money-ladder .step.completed {
+      color: var(--green);
+    }
+
+    /* Main game area */
+    .game-container {
+      max-width: 800px;
+      width: 90%;
+      margin: 1rem auto 2rem;
+      flex: 1;
+    }
+
+    /* Start screen */
+    .start-screen {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .start-screen p {
+      color: var(--text-secondary);
+      margin: 1rem 0 2rem;
+      line-height: 1.6;
+    }
+
+    .btn-start {
+      padding: 1rem 3rem;
+      font-size: 1.2rem;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      letter-spacing: 1px;
+    }
+
+    .btn-start:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Question display */
+    .question-panel { display: none; }
+    .question-panel.active { display: block; }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .question-meta .difficulty {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .difficulty-easy { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+    .difficulty-medium { background: rgba(251, 191, 36, 0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+    .difficulty-hard { background: rgba(251, 146, 60, 0.15); color: var(--orange); border: 1px solid var(--orange); }
+    .difficulty-advanced { background: rgba(244, 114, 182, 0.15); color: var(--pink); border: 1px solid var(--pink); }
+    .difficulty-expert { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+
+    .question-meta .value {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--accent-bright);
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      line-height: 1.5;
+      padding: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      background: var(--bg-card);
+      border: 2px solid var(--border-card);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: left;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .option-btn.slide-in {
+      animation: slideIn 0.4s ease-out forwards;
+    }
+
+    .option-btn:hover:not(.disabled) {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .option-btn .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--letter-bg);
+      color: var(--text-primary);
+      margin-right: 1rem;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--green);
+      background: var(--green-bg);
+      animation: correctReveal 0.8s ease-out forwards;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.4), 0 0 60px rgba(52, 211, 153, 0.15);
+      transform: scale(1.03);
+      opacity: 1 !important;
+    }
+
+    body.light .option-btn.correct {
+      box-shadow: 0 0 20px rgba(5, 150, 105, 0.3), 0 0 60px rgba(5, 150, 105, 0.1);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--green);
+      color: var(--green-letter);
+      animation: letterPop 0.4s ease-out 0.2s both;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: var(--red-bg);
+      animation: wrongShake 0.6s ease-out forwards;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--red);
+      color: var(--red-letter);
+    }
+
+    .option-btn.disabled { cursor: default; opacity: 0.6; }
+    .option-btn.disabled.correct { opacity: 1 !important; }
+
+    /* Fall away animation for wrong/unselected options */
+    .option-btn.fall-away {
+      animation: fallAway 0.5s ease-in forwards !important;
+      pointer-events: none;
+    }
+
+    /* Hero state for the correct answer after others fall away */
+    .option-btn.hero {
+      font-size: 1.3rem;
+      padding: 1.5rem 1.5rem;
+      border-width: 3px;
+      margin-top: 0.5rem;
+      animation: heroGlow 2s ease-in-out infinite;
+    }
+
+    .option-btn.hero .option-letter {
+      width: 48px;
+      height: 48px;
+      font-size: 1.2rem;
+    }
+
+    /* Reference panel hero state */
+    .reference-panel.hero {
+      padding: 2rem;
+      border-width: 3px;
+      margin-top: 1.5rem;
+    }
+
+    .reference-panel.hero .ref-qr img {
+      width: 200px;
+      height: 200px;
+    }
+
+    .reference-panel.hero .ref-label {
+      font-size: 1rem;
+    }
+
+    .reference-panel.hero .ref-link {
+      font-size: 1.3rem;
+    }
+
+    .reference-panel.hero .ref-hint {
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    @keyframes slideIn {
+      0% { opacity: 0; transform: translateX(-80px) rotateY(-20deg) scale(0.8); filter: blur(6px); }
+      50% { opacity: 0.8; transform: translateX(8px) rotateY(3deg) scale(1.03); filter: blur(0); }
+      70% { transform: translateX(-3px) rotateY(-1deg) scale(0.99); }
+      100% { opacity: 1; transform: translateX(0) rotateY(0) scale(1); }
+    }
+
+    @keyframes correctReveal {
+      0% { transform: scale(1); filter: brightness(1); }
+      15% { transform: scale(1.15) rotate(1deg); filter: brightness(1.4); }
+      30% { transform: scale(0.95) rotate(-0.5deg); filter: brightness(1.2); }
+      45% { transform: scale(1.1) rotate(0.5deg); filter: brightness(1.5); }
+      60% { transform: scale(0.98); filter: brightness(1.3); }
+      75% { transform: scale(1.05); filter: brightness(1.1); }
+      100% { transform: scale(1.03); filter: brightness(1); }
+    }
+
+    @keyframes letterPop {
+      0% { transform: scale(1); filter: brightness(1); }
+      25% { transform: scale(1.8) rotate(15deg); filter: brightness(1.6) drop-shadow(0 0 8px var(--green)); }
+      50% { transform: scale(0.8) rotate(-10deg); }
+      75% { transform: scale(1.3) rotate(5deg); filter: brightness(1.3); }
+      100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    }
+
+    @keyframes wrongShake {
+      0% { transform: translateX(0) rotate(0); filter: brightness(1); }
+      8% { transform: translateX(-18px) rotate(-3deg); filter: brightness(0.7) saturate(2); }
+      16% { transform: translateX(16px) rotate(3deg); }
+      24% { transform: translateX(-14px) rotate(-2.5deg); filter: brightness(0.6); }
+      32% { transform: translateX(12px) rotate(2deg); }
+      40% { transform: translateX(-8px) rotate(-1.5deg); }
+      48% { transform: translateX(6px) rotate(1deg); filter: brightness(0.8); }
+      56% { transform: translateX(-4px) rotate(-0.5deg); }
+      64% { transform: translateX(3px) rotate(0.3deg); }
+      100% { transform: translateX(0) rotate(0); filter: brightness(1); }
+    }
+
+    @keyframes fallAway {
+      0% { opacity: 0.6; transform: translateY(0) scale(1) rotateX(0); }
+      20% { opacity: 0.4; transform: translateY(15px) scale(0.95) rotateX(10deg); }
+      50% { opacity: 0.15; transform: translateY(60px) scale(0.8) rotateX(30deg); filter: blur(3px); }
+      100% { opacity: 0; transform: translateY(150px) scale(0.5) rotateX(60deg); filter: blur(8px); max-height: 0; padding: 0; margin: 0; border-width: 0; overflow: hidden; }
+    }
+
+    @keyframes heroGlow {
+      0%, 100% { box-shadow: 0 0 30px rgba(52, 211, 153, 0.5), 0 0 80px rgba(52, 211, 153, 0.2), 0 0 120px rgba(168, 85, 247, 0.1); filter: brightness(1.05); }
+      25% { box-shadow: 0 0 50px rgba(52, 211, 153, 0.7), 0 0 100px rgba(52, 211, 153, 0.35), 0 0 160px rgba(168, 85, 247, 0.2); filter: brightness(1.15); }
+      50% { box-shadow: 0 0 60px rgba(52, 211, 153, 0.8), 0 0 130px rgba(52, 211, 153, 0.4), 0 0 200px rgba(168, 85, 247, 0.25); filter: brightness(1.2); }
+      75% { box-shadow: 0 0 45px rgba(52, 211, 153, 0.65), 0 0 110px rgba(52, 211, 153, 0.3), 0 0 150px rgba(168, 85, 247, 0.15); filter: brightness(1.1); }
+    }
+
+    @keyframes heroEnter {
+      0% { transform: scale(1) rotate(0); filter: brightness(1); }
+      15% { transform: scale(1.2) rotate(1deg); filter: brightness(1.5); }
+      30% { transform: scale(0.92) rotate(-0.5deg); filter: brightness(1.2); }
+      50% { transform: scale(1.12) rotate(0.5deg); filter: brightness(1.4); }
+      70% { transform: scale(0.97); filter: brightness(1.1); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { text-shadow: 0 0 10px currentColor, 0 0 20px currentColor; }
+      50% { text-shadow: 0 0 20px currentColor, 0 0 40px currentColor, 0 0 60px currentColor; }
+    }
+
+    @keyframes shockwave {
+      0% { transform: scale(0); opacity: 0.8; }
+      100% { transform: scale(3); opacity: 0; }
+    }
+
+    @keyframes borderRainbow {
+      0% { border-color: #34d399; }
+      25% { border-color: #a855f7; }
+      50% { border-color: #fbbf24; }
+      75% { border-color: #f472b6; }
+      100% { border-color: #34d399; }
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.3); }
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-3px, -2px); }
+      20% { transform: translate(3px, 2px); }
+      30% { transform: translate(-2px, 3px); }
+      40% { transform: translate(2px, -3px); }
+      50% { transform: translate(-3px, 1px); }
+      60% { transform: translate(3px, -1px); }
+      70% { transform: translate(-1px, 3px); }
+      80% { transform: translate(1px, -2px); }
+      90% { transform: translate(-2px, 2px); }
+    }
+
+    @keyframes jeopardyCellReveal {
+      0% { transform: perspective(800px) rotateY(90deg) scale(0.5); opacity: 0; }
+      60% { transform: perspective(800px) rotateY(-10deg) scale(1.05); opacity: 1; }
+      80% { transform: perspective(800px) rotateY(5deg) scale(0.98); }
+      100% { transform: perspective(800px) rotateY(0) scale(1); }
+    }
+
+    @keyframes jeopardyCellUsed {
+      0% { transform: scale(1) rotateX(0); opacity: 1; }
+      50% { transform: scale(0.8) rotateX(90deg); opacity: 0.5; }
+      100% { transform: scale(0.9) rotateX(0); opacity: 0.4; }
+    }
+
+    @keyframes jqScanPulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.6), inset 0 0 15px rgba(212, 175, 55, 0.2); }
+      50% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.9), inset 0 0 25px rgba(212, 175, 55, 0.35); }
+    }
+
+    .jeopardy-cell.scanning {
+      background: linear-gradient(180deg, #1a3ae0 0%, #0c1eb8 100%) !important;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.7), inset 0 0 15px rgba(212, 175, 55, 0.2);
+      animation: jqScanPulse 0.3s ease-in-out;
+      transform: scale(1.08);
+      z-index: 3;
+      border: 2px solid #d4af37;
+    }
+
+    .jeopardy-cell.scan-selected {
+      background: linear-gradient(180deg, #d4af37 0%, #b8941e 100%) !important;
+      color: #0a1a5e !important;
+      transform: scale(1.15);
+      z-index: 4;
+      box-shadow: 0 0 40px rgba(212, 175, 55, 1), 0 0 80px rgba(212, 175, 55, 0.5);
+      border: 3px solid #fff;
+      transition: all 0.3s ease-out;
+    }
+
+    /* Next button */
+    .btn-next {
+      display: none;
+      margin: 1.5rem auto 0;
+      padding: 0.75rem 2.5rem;
+      font-size: 1rem;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-next:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-next.visible { display: inline-block; }
+
+    /* Results screen */
+    .results-screen { display: none; text-align: center; padding: 3rem 2rem; }
+    .results-screen.active { display: block; }
+
+    .results-screen h2 {
+      font-size: 2rem;
+      color: var(--accent-bright);
+      margin-bottom: 1rem;
+    }
+
+    .results-score { font-size: 3rem; font-weight: bold; margin: 1rem 0; }
+    .results-score .earned { color: var(--green); }
+
+    .results-detail {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .results-screen .btn-start { margin-top: 2rem; }
+
+    /* Settings */
+    .settings {
+      margin: 1.5rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .settings label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .settings .setting-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .settings input[type="range"] {
+      width: 200px;
+      accent-color: var(--accent);
+    }
+
+    .settings .setting-value {
+      color: var(--accent-bright);
+      font-weight: bold;
+      min-width: 3ch;
+      text-align: center;
+    }
+
+    .auto-advance-indicator {
+      display: none;
+      text-align: center;
+      margin-top: 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .auto-advance-indicator.visible { display: block; }
+    .auto-advance-indicator .countdown { color: var(--accent-bright); font-weight: bold; }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .results-restart {
+      display: none;
+      margin-top: 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .results-restart.visible { display: block; }
+    .results-restart .countdown { color: var(--accent-bright); font-weight: bold; }
+
+    .loop-badge {
+      display: none;
+      font-size: 0.75rem;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.15rem 0.5rem;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .loop-badge.visible { display: inline-block; }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin: 1rem 0;
+      padding: 0.75rem 1.5rem;
+      background: var(--scoreboard-bg);
+      border-radius: 8px;
+    }
+
+    .scoreboard .stat { text-align: center; }
+
+    .scoreboard .stat-value {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--accent-bright);
+    }
+
+    .scoreboard .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Timer bar */
+    .timer-bar {
+      height: 4px;
+      background: var(--timer-track);
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .timer-bar .timer-fill {
+      height: 100%;
+      background: var(--timer-gradient);
+      border-radius: 2px;
+      transition: width 0.1s linear;
+      width: 100%;
+    }
+
+    .timer-bar .timer-fill.warning { background: var(--timer-warning); animation: timerPulse 0.5s ease-in-out infinite; }
+    .timer-bar .timer-fill.expired { background: var(--timer-expired); width: 0% !important; animation: none; }
+
+    /* Mode selector */
+    .mode-selector {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mode-btn {
+      padding: 0.6rem 1.25rem;
+      border: 2px solid var(--border-card);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      color: var(--accent-bright);
+      font-weight: 600;
+    }
+
+    /* Jeopardy board — TV show style */
+    .jeopardy-board {
+      display: none;
+    }
+
+    .jeopardy-board.active {
+      display: block;
+      /* Break out of 800px container for wider board */
+      width: 95vw;
+      max-width: 1200px;
+      margin-left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .jeopardy-board .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, #0a1a5e 0%, #0d0d8a 50%, #0a1a5e 100%);
+      border-radius: 12px;
+      border: 3px solid #d4af37;
+      box-shadow: 0 0 30px rgba(13, 13, 138, 0.5), inset 0 0 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .jeopardy-board .board-score {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #d4af37;
+      text-shadow: 0 0 10px rgba(212, 175, 55, 0.5), 2px 2px 4px rgba(0, 0, 0, 0.5);
+      font-family: 'Georgia', 'Times New Roman', serif;
+    }
+
+    .jeopardy-board .board-stats {
+      color: #b8c4ff;
+      font-size: 1rem;
+      font-weight: 600;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .jeopardy-grid {
+      display: grid;
+      gap: 4px;
+      width: 100%;
+      background: #000;
+      border: 4px solid #000;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .jeopardy-grid .cat-header {
+      background: linear-gradient(180deg, #0a1a5e 0%, #060e45 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 1rem 0.25rem;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+      border-bottom: 3px solid #d4af37;
+      min-height: 70px;
+    }
+
+    .jeopardy-cell {
+      background: linear-gradient(180deg, #0c1eb8 0%, #060e6e 100%);
+      padding: 1rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+      min-height: 60px;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .jeopardy-cell::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .jeopardy-cell:hover {
+      background: linear-gradient(180deg, #1530e0 0%, #0c1eb8 100%);
+      transform: scale(1.06);
+      z-index: 2;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.4), 0 0 40px rgba(13, 13, 138, 0.5);
+    }
+
+    .jeopardy-cell.used {
+      background: linear-gradient(180deg, #0a0f3a 0%, #050824 100%);
+      opacity: 0.35;
+      cursor: default;
+      pointer-events: none;
+      color: #3a3a6e;
+      text-shadow: none;
+    }
+
+    /* Jeopardy question overlay */
+    .jeopardy-question {
+      display: none;
+    }
+
+    .jeopardy-question.active {
+      display: block;
+    }
+
+    .jq-scorebar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 1rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #0a1a5e 0%, #0d0d8a 50%, #0a1a5e 100%);
+      border-radius: 10px;
+      border: 2px solid #d4af37;
+    }
+
+    .jq-scorebar-score {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #d4af37;
+      font-family: Georgia, serif;
+      text-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+    }
+
+    .jq-scorebar-progress {
+      font-size: 0.9rem;
+      color: #b8c4ff;
+      font-weight: 600;
+    }
+
+    .jeopardy-back-btn {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.6rem 1.75rem;
+      font-size: 0.9rem;
+      border: 2px solid #d4af37;
+      background: linear-gradient(135deg, #0a1a5e, #0d0d8a);
+      color: #d4af37;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 700;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .jeopardy-back-btn:hover {
+      background: #d4af37;
+      color: #0a1a5e;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+    }
+
+    /* Reference panel */
+    .reference-panel {
+      display: none;
+      margin-top: 1.25rem;
+      padding: 1.25rem;
+      background: var(--bg-card);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .reference-panel.visible {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .reference-panel .ref-qr {
+      flex-shrink: 0;
+    }
+
+    .reference-panel .ref-qr img {
+      width: 120px;
+      height: 120px;
+      border-radius: 8px;
+      border: 2px solid var(--border-card);
+      background: #fff;
+      padding: 4px;
+    }
+
+    .reference-panel .ref-info {
+      text-align: left;
+      min-width: 0;
+    }
+
+    .reference-panel .ref-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .reference-panel .ref-link {
+      color: var(--accent-bright);
+      font-size: 1rem;
+      font-weight: 600;
+      word-break: break-all;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .reference-panel .ref-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .reference-panel .ref-hint {
+      font-size: 0.75rem;
+      color: var(--text-faint);
+      margin-top: 0.35rem;
+    }
+
+    /* Ad panel — fullscreen overlay */
+    .ad-panel {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: #000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .ad-panel.active {
+      display: flex;
+    }
+
+    .ad-panel img {
+      max-width: 100%;
+      max-height: calc(100vh - 60px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border: none;
+      border-radius: 0;
+    }
+
+    .ad-panel .ad-timer {
+      position: absolute;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.85rem;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 0.3rem 1rem;
+      border-radius: 20px;
+    }
+
+    .ad-panel .ad-timer .countdown { color: #fff; font-weight: bold; }
+
+    .ad-panel .btn-settings {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      color: rgba(255, 255, 255, 0.5);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .ad-panel .btn-settings:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Footer */
+    footer.disclaimer {
+      margin-top: auto;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      color: var(--footer-color);
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      border-top: 1px solid var(--footer-border);
+      width: 100%;
+    }
+
+    /* Debug terminal */
+    .debug-terminal {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      font-family: 'Courier New', 'Georgia', 'Times New Roman', serif;
+      border-top: 2px solid #00ff41;
+      box-shadow: 0 -4px 20px rgba(0, 255, 65, 0.15);
+    }
+
+    .debug-terminal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 1rem;
+      background: #1a1a1a;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid #333;
+    }
+
+    .debug-terminal-title {
+      color: #00ff41;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .debug-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .debug-dot.red { background: #ff5f56; }
+    .debug-dot.yellow { background: #ffbd2e; }
+    .debug-dot.green { background: #27c93f; }
+
+    .debug-terminal-toggle {
+      color: #00ff41;
+      font-size: 0.8rem;
+      transition: transform 0.3s;
+    }
+
+    .debug-terminal.collapsed .debug-terminal-toggle {
+      transform: rotate(180deg);
+    }
+
+    .debug-terminal-body {
+      background: #0a0a0a;
+      max-height: 160px;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .debug-terminal.collapsed .debug-terminal-body {
+      max-height: 0;
+    }
+
+    .debug-terminal-output {
+      padding: 0.5rem 1rem;
+      overflow-y: auto;
+      max-height: 160px;
+      scrollbar-width: thin;
+      scrollbar-color: #00ff41 #0a0a0a;
+    }
+
+    .debug-terminal-output::-webkit-scrollbar {
+      width: 6px;
+    }
+    .debug-terminal-output::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+    .debug-terminal-output::-webkit-scrollbar-thumb {
+      background: #00ff41;
+      border-radius: 3px;
+    }
+
+    .debug-line {
+      color: #00ff41;
+      font-size: 0.72rem;
+      line-height: 1.6;
+      white-space: nowrap;
+      overflow: hidden;
+      font-family: 'Courier New', 'Georgia', 'Times New Roman', serif;
+    }
+
+    .debug-line .timestamp {
+      color: #666;
+    }
+
+    .debug-line .level-info {
+      color: #00bfff;
+    }
+
+    .debug-line .level-debug {
+      color: #888;
+    }
+
+    .debug-line .level-warn {
+      color: #ffbd2e;
+    }
+
+    .debug-line .level-trace {
+      color: #c084fc;
+    }
+
+    .debug-line .service {
+      color: #ff79c6;
+    }
+
+    /* Back to settings button */
+    .btn-settings {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.5rem 1.5rem;
+      font-size: 0.85rem;
+      border: 1px solid var(--border-card);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-settings:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .game-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .money-ladder { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 1.25rem 0.75rem 0.5rem; }
+      header h1 { font-size: 1.5rem; }
+      header .subtitle { font-size: 0.8rem; }
+
+      .game-container { width: 95%; margin: 0.5rem auto 1rem; }
+
+      .start-screen { padding: 1.5rem 1rem; }
+      .start-screen p { font-size: 0.9rem; margin: 0.75rem 0 1rem; }
+
+      .settings { gap: 0.5rem; }
+      .settings label { font-size: 0.8rem; }
+      .settings input[type="range"] { width: 150px; }
+      .settings .setting-value { font-size: 0.85rem; }
+
+      .btn-start { padding: 0.75rem 2rem; font-size: 1rem; }
+
+      .scoreboard { gap: 0.75rem; padding: 0.5rem 0.75rem; flex-wrap: wrap; }
+      .scoreboard .stat-value { font-size: 1.1rem; }
+      .scoreboard .stat-label { font-size: 0.65rem; }
+
+      .question-meta { flex-wrap: wrap; gap: 0.5rem; }
+      .question-meta .difficulty { font-size: 0.7rem; }
+      .question-meta .value { font-size: 1rem; }
+
+      .question-text { font-size: 1.05rem; padding: 1rem; margin-bottom: 1rem; }
+
+      .option-btn { padding: 0.75rem 0.75rem; font-size: 0.9rem; border-radius: 10px; }
+      .option-btn .option-letter { width: 30px; height: 30px; font-size: 0.85rem; margin-right: 0.6rem; }
+
+      .btn-next { padding: 0.6rem 1.5rem; font-size: 0.9rem; }
+      .btn-settings { padding: 0.4rem 1rem; font-size: 0.8rem; }
+
+      .results-screen { padding: 2rem 1rem; }
+      .results-screen h2 { font-size: 1.5rem; }
+      .results-score { font-size: 2.2rem; }
+      .results-detail { font-size: 0.95rem; }
+
+      .toggle-label { font-size: 0.8rem; }
+
+      .reference-panel.visible { flex-direction: column; gap: 0.75rem; }
+      .reference-panel .ref-info { text-align: center; }
+      .reference-panel .ref-qr img { width: 100px; height: 100px; }
+      .reference-panel .ref-link { font-size: 0.85rem; }
+      .reference-panel { padding: 1rem; }
+
+      .option-btn.hero { font-size: 1.05rem; padding: 1rem; }
+      .option-btn.hero .option-letter { width: 38px; height: 38px; font-size: 1rem; }
+
+      .reference-panel.hero { padding: 1.25rem; }
+      .reference-panel.hero .ref-qr img { width: 140px; height: 140px; }
+      .reference-panel.hero .ref-link { font-size: 1rem; }
+
+
+      .mode-btn { font-size: 0.8rem; padding: 0.5rem 0.75rem; }
+      .jeopardy-grid .cat-header { font-size: 0.55rem; padding: 0.6rem 0.15rem; min-height: 50px; letter-spacing: 0.5px; }
+      .jeopardy-cell { font-size: 1rem; padding: 0.5rem 0.25rem; min-height: 45px; }
+      .jeopardy-board .board-score { font-size: 1.4rem; }
+      .jeopardy-board .board-header { padding: 0.75rem 1rem; }
+      .jeopardy-grid { gap: 2px; border-width: 3px; }
+
+      footer.disclaimer { font-size: 0.65rem; padding: 1rem 0.75rem; }
+    }
+
+    @media (max-width: 380px) {
+      header h1 { font-size: 1.25rem; }
+      .scoreboard { gap: 0.5rem; padding: 0.4rem 0.5rem; }
+      .scoreboard .stat-value { font-size: 0.95rem; }
+      .question-text { font-size: 0.95rem; padding: 0.75rem; }
+      .option-btn { padding: 0.65rem 0.6rem; font-size: 0.85rem; }
+      .option-btn .option-letter { width: 26px; height: 26px; font-size: 0.75rem; margin-right: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Battle Bits Trivia</h1>
+    <p class="subtitle">Test your knowledge</p>
+  </header>
+
+  <div class="game-container">
+    <!-- Start Screen -->
+    <div class="start-screen" id="startScreen">
+      <p id="startDescription">Loading questions...</p>
+      <div class="settings">
+        <div class="theme-toggle">
+          <span id="darkLabel" class="active" onclick="setTheme('dark')">Dark</span>
+          <label class="theme-switch">
+            <input type="checkbox" id="themeSwitch" onchange="setTheme(this.checked ? 'light' : 'dark')">
+            <span class="slider"></span>
+          </label>
+          <span id="lightLabel" onclick="setTheme('light')">Light</span>
+        </div>
+        <hr style="width: 100%; border: none; border-top: 1px solid var(--border-subtle); margin: 0.25rem 0;">
+        <label style="font-size: 1rem; color: var(--text-primary); margin-bottom: 0.25rem;">Game Mode</label>
+        <div class="mode-selector">
+          <button class="mode-btn active" id="modeMillionaire" onclick="setGameMode('millionaire')">Who Wants to Be a Millionaire</button>
+          <button class="mode-btn" id="modeJeopardy" onclick="setGameMode('jeopardy')">Jeopardy</button>
+        </div>
+        <hr style="width: 100%; border: none; border-top: 1px solid var(--border-subtle); margin: 0.25rem 0;">
+        <label style="font-size: 1rem; color: var(--text-primary); margin-bottom: 0.25rem;">Question Sets</label>
+        <div id="questionSetToggles"></div>
+        <hr style="width: 100%; border: none; border-top: 1px solid var(--border-subtle); margin: 0.5rem 0;">
+        <label>Number of Questions</label>
+        <div class="setting-row">
+          <input type="range" id="questionCountSetting" min="1" max="50" value="50" oninput="updateQuestionCountLabel()">
+          <span class="setting-value" id="questionCountLabel">50</span>
+        </div>
+        <label>Question Timer (seconds)</label>
+        <div class="setting-row">
+          <input type="range" id="timerSetting" min="10" max="120" value="30" oninput="updateTimerLabel()">
+          <span class="setting-value" id="timerLabel">30s</span>
+        </div>
+        <label>Auto-Advance Delay (seconds after answer reveal)</label>
+        <div class="setting-row">
+          <input type="range" id="advanceSetting" min="2" max="15" value="5" oninput="updateAdvanceLabel()">
+          <span class="setting-value" id="advanceLabel">5s</span>
+        </div>
+        <label>Show Ad Every N Questions</label>
+        <div class="setting-row">
+          <input type="range" id="adIntervalSetting" min="1" max="10" value="3" oninput="updateAdIntervalLabel()">
+          <span class="setting-value" id="adIntervalLabel">3</span>
+        </div>
+        <label>Ad Display Time (seconds)</label>
+        <div class="setting-row">
+          <input type="range" id="adSetting" min="3" max="30" value="8" oninput="updateAdLabel()">
+          <span class="setting-value" id="adLabel">8s</span>
+        </div>
+        <label>Results Display (seconds before restart in loop mode)</label>
+        <div class="setting-row">
+          <input type="range" id="resultsSetting" min="3" max="30" value="10" oninput="updateResultsLabel()">
+          <span class="setting-value" id="resultsLabel">10s</span>
+        </div>
+        <div class="setting-row" style="margin-top: 0.5rem;">
+          <label class="toggle-label">
+            <input type="checkbox" id="adsToggle" checked>
+            <span class="toggle-text">Show Ads between questions</span>
+          </label>
+        </div>
+        <label style="margin-top: 0.5rem;">Jeopardy Mode</label>
+        <div class="mode-selector" style="margin-bottom: 0.25rem;">
+          <button class="mode-btn" id="jqModeManual" onclick="setJeopardyMode('manual')">Manual</button>
+          <button class="mode-btn active" id="jqModeAuto" onclick="setJeopardyMode('auto')">Auto</button>
+        </div>
+        <div class="setting-row" style="margin-top: 0.25rem;">
+          <label class="toggle-label">
+            <input type="checkbox" id="loopToggle" checked>
+            <span class="toggle-text">Loop Mode — restart automatically after results</span>
+          </label>
+        </div>
+      </div>
+      <button class="btn-start" onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- Question Panel -->
+    <div class="question-panel" id="questionPanel">
+      <div class="scoreboard">
+        <div class="stat">
+          <div class="stat-value" id="currentScore">$0</div>
+          <div class="stat-label">Winnings</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="questionCounter">1/10</div>
+          <div class="stat-label">Question</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="streakCounter">0</div>
+          <div class="stat-label">Streak</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="roundCounter">1</div>
+          <div class="stat-label">Round</div>
+        </div>
+        <span class="loop-badge" id="loopBadge">Loop</span>
+      </div>
+
+      <div class="timer-bar">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+
+      <div class="question-meta">
+        <span class="difficulty" id="difficultyBadge"></span>
+        <span class="value" id="questionValue"></span>
+      </div>
+
+      <div class="question-text" id="questionText"></div>
+
+      <div class="options" id="optionsContainer"></div>
+
+      <div class="reference-panel" id="referencePanel">
+        <div class="ref-qr">
+          <img id="refQrCode" src="" alt="QR Code">
+        </div>
+        <div class="ref-info">
+          <div class="ref-label">Learn More</div>
+          <a class="ref-link" id="refLink" href="" target="_blank" rel="noopener noreferrer"></a>
+          <div class="ref-hint">Scan to open on your phone</div>
+        </div>
+      </div>
+
+      <div class="game-actions">
+        <button class="btn-next" id="btnNext" onclick="nextQuestion()">Next Question</button>
+      </div>
+      <div class="auto-advance-indicator" id="autoAdvanceIndicator">
+        Auto-advancing in <span class="countdown" id="advanceCountdown">5</span>s...
+      </div>
+      <button class="btn-settings" onclick="goToSettings()">Back to Settings</button>
+    </div>
+
+    <!-- Jeopardy Board -->
+    <div class="jeopardy-board" id="jeopardyBoard">
+      <div class="board-header">
+        <div class="board-score">$<span id="jeopardyScore">0</span></div>
+        <div style="font-family:Georgia,serif;font-size:1.4rem;font-weight:900;color:#fff;text-shadow:0 0 10px rgba(212,175,55,0.5);letter-spacing:3px;">JEOPARDY!</div>
+        <div class="board-stats"><span id="jeopardyAnswered">0</span> answered</div>
+      </div>
+      <div class="jeopardy-grid" id="jeopardyGrid"></div>
+      <button class="btn-settings" onclick="goToSettings()" style="margin-top:1.5rem;">Back to Settings</button>
+    </div>
+
+    <!-- Jeopardy Question View -->
+    <div class="jeopardy-question" id="jeopardyQuestion">
+      <div class="jq-scorebar">
+        <span class="jq-scorebar-score">$<span id="jqLiveScore">0</span></span>
+        <span class="jq-scorebar-progress"><span id="jqLiveProgress">0</span> / <span id="jqLiveTotal">0</span></span>
+      </div>
+      <div class="question-meta">
+        <span class="difficulty" id="jqDifficultyBadge"></span>
+        <span class="value" id="jqValue"></span>
+      </div>
+      <div class="timer-bar">
+        <div class="timer-fill" id="jqTimerFill"></div>
+      </div>
+      <div class="question-text" id="jqQuestionText"></div>
+      <div class="options" id="jqOptionsContainer"></div>
+
+      <div class="reference-panel" id="jqReferencePanel">
+        <div class="ref-qr">
+          <img id="jqRefQrCode" src="" alt="QR Code">
+        </div>
+        <div class="ref-info">
+          <div class="ref-label">Learn More</div>
+          <a class="ref-link" id="jqRefLink" href="" target="_blank" rel="noopener noreferrer"></a>
+          <div class="ref-hint">Scan to open on your phone</div>
+        </div>
+      </div>
+
+      <div class="game-actions">
+        <button class="jeopardy-back-btn" id="jqBackBtn" onclick="jeopardyBackToBoard()">Next Question</button>
+      </div>
+      <div class="auto-advance-indicator" id="jqAutoAdvance">
+        Next question in <span class="countdown" id="jqAdvanceCountdown">5</span>s...
+      </div>
+      <button class="btn-settings" onclick="goToSettings()">Back to Settings</button>
+    </div>
+
+    <!-- Ad Panel -->
+    <div class="ad-panel" id="adPanel">
+      <img id="adImage" src="" alt="Sponsor">
+      <div class="ad-timer">Next question in <span class="countdown" id="adCountdown">8</span>s</div>
+      <button class="btn-settings" onclick="goToSettings()">Back to Settings</button>
+    </div>
+
+    <!-- Results Screen -->
+    <div class="results-screen" id="resultsScreen">
+      <h2 id="resultsTitle">Game Over</h2>
+      <div class="results-score">
+        <span class="earned" id="finalScore">$0</span>
+      </div>
+      <div class="results-detail" id="resultsCorrect"></div>
+      <div class="results-detail" id="resultsBestStreak"></div>
+      <div class="results-restart" id="resultsRestart">
+        Restarting in <span class="countdown" id="restartCountdown">10</span>s...
+      </div>
+      <button class="btn-start" onclick="startGame()">Play Again</button>
+      <br>
+      <button class="btn-settings" onclick="goToSettings()">Back to Settings</button>
+    </div>
+  </div>
+
+  <footer class="disclaimer">
+    Disclaimer: No actual money is awarded. Playing this game will not make you a millionaire. Side effects may include an unreasonable knowledge of OCSF.
+  </footer>
+
+  <!-- Debug Terminal -->
+  <div class="debug-terminal" id="debugTerminal">
+    <div class="debug-terminal-header" onclick="toggleTerminal()">
+      <span class="debug-terminal-title"><span class="debug-dot red"></span><span class="debug-dot yellow"></span><span class="debug-dot green"></span> battle-bits-telemetry</span>
+      <span class="debug-terminal-toggle" id="debugToggleIcon">&#x25BC;</span>
+    </div>
+    <div class="debug-terminal-body" id="debugTerminalBody">
+      <div class="debug-terminal-output" id="debugOutput"></div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Money Ladder (desktop) -->
+  <div class="money-ladder" id="moneyLadder"></div>
+
+  <script>
+    let questions = [];
+    let gameSequence = []; // mixed questions + ads
+    let currentIndex = 0;
+    let score = 0;
+    let correctCount = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let timerInterval = null;
+    let autoAdvanceInterval = null;
+    let restartInterval = null;
+    let adTimerInterval = null;
+    let questionTime = 30;
+    let advanceDelay = 5;
+    let gameMode = 'millionaire'; // 'millionaire' or 'jeopardy'
+    let questionCount = 50;
+    let adInterval = 3;
+    let adDisplayTime = 8;
+    let resultsDelay = 10;
+    let loopMode = true;
+    let adsEnabled = true;
+    let jeopardyMode = 'auto'; // 'manual' or 'auto'
+    let jqScanInterval = null;
+    let jqAutoAnswerTimeout = null;
+    let round = 1;
+    let adImages = [];
+    let questionSets = {};  // name -> questions array
+    let enabledSets = {};   // name -> boolean
+    // Jeopardy state
+    let jeopardyQuestions = [];
+    let jeopardyUsed = new Set();
+    let jeopardyScore = 0;
+    let jqTimerInterval = null;
+    let jqAutoAdvanceInterval = null;
+    let jqCurrentQuestion = null;
+
+    function goToSettings() {
+      // Stop all timers
+      clearInterval(timerInterval);
+      clearInterval(autoAdvanceInterval);
+      clearInterval(restartInterval);
+      clearInterval(adTimerInterval);
+      timerInterval = null;
+      autoAdvanceInterval = null;
+      restartInterval = null;
+      adTimerInterval = null;
+
+      // Reset round counter
+      round = 1;
+
+      // Clear Jeopardy timers
+      clearInterval(jqTimerInterval);
+      clearInterval(jqAutoAdvanceInterval);
+      clearTimeout(jqScanInterval);
+      clearTimeout(jqAutoAnswerTimeout);
+      jqTimerInterval = null;
+      jqScanInterval = null;
+      jqAutoAnswerTimeout = null;
+
+      // Hide all panels, show start screen
+      document.getElementById('questionPanel').classList.remove('active');
+      document.getElementById('adPanel').classList.remove('active');
+      document.getElementById('resultsScreen').classList.remove('active');
+      document.getElementById('jeopardyBoard').classList.remove('active');
+      document.getElementById('jeopardyQuestion').classList.remove('active');
+      document.getElementById('autoAdvanceIndicator').classList.remove('visible');
+      document.getElementById('resultsRestart').classList.remove('visible');
+      document.getElementById('startScreen').style.display = '';
+    }
+
+    function setTheme(mode) {
+      if (mode === 'light') {
+        document.body.classList.add('light');
+        document.getElementById('themeSwitch').checked = true;
+        document.getElementById('lightLabel').classList.add('active');
+        document.getElementById('darkLabel').classList.remove('active');
+      } else {
+        document.body.classList.remove('light');
+        document.getElementById('themeSwitch').checked = false;
+        document.getElementById('darkLabel').classList.add('active');
+        document.getElementById('lightLabel').classList.remove('active');
+      }
+    }
+
+    function updateTimerLabel() {
+      const val = document.getElementById('timerSetting').value;
+      document.getElementById('timerLabel').textContent = val + 's';
+    }
+
+    function updateAdvanceLabel() {
+      const val = document.getElementById('advanceSetting').value;
+      document.getElementById('advanceLabel').textContent = val + 's';
+    }
+
+    function updateResultsLabel() {
+      const val = document.getElementById('resultsSetting').value;
+      document.getElementById('resultsLabel').textContent = val + 's';
+    }
+
+    function updateQuestionCountLabel() {
+      const val = document.getElementById('questionCountSetting').value;
+      document.getElementById('questionCountLabel').textContent = val;
+    }
+
+    function updateAdIntervalLabel() {
+      const val = document.getElementById('adIntervalSetting').value;
+      document.getElementById('adIntervalLabel').textContent = val;
+    }
+
+    function updateAdLabel() {
+      const val = document.getElementById('adSetting').value;
+      document.getElementById('adLabel').textContent = val + 's';
+    }
+
+    async function loadAds() {
+      try {
+        const resp = await fetch('ads/manifest.json');
+        const manifest = await resp.json();
+        adImages = manifest.map(f => 'ads/' + f);
+      } catch (e) {
+        adImages = [];
+      }
+    }
+
+    async function loadAllQuestions() {
+      try {
+        const resp = await fetch('question-sets.json');
+        const setFiles = await resp.json();
+        for (const file of setFiles) {
+          await loadQuestionFile(file);
+        }
+      } catch (e) {
+        // Fallback: load single questions.yaml
+        await loadQuestionFile('questions.yaml');
+      }
+      buildQuestionSetToggles();
+      rebuildQuestions();
+    }
+
+    async function loadQuestionFile(file) {
+      try {
+        const resp = await fetch(file);
+        const text = await resp.text();
+        const data = jsyaml.load(text);
+
+        let name, qs;
+        if (data.questions) {
+          // Flat format: { metadata: {...}, questions: [...] }
+          name = data.metadata?.title || file.replace('.yaml', '');
+          qs = data.questions;
+        } else {
+          // Wrapped format: { some_key: { metadata: {...}, questions: [...] } }
+          const key = Object.keys(data)[0];
+          const meta = data[key];
+          name = meta.metadata?.title || file.replace('.yaml', '');
+          qs = meta.questions;
+        }
+
+        if (qs && qs.length) {
+          questionSets[name] = qs;
+          enabledSets[name] = true;
+        }
+      } catch (e) {
+        console.error('Failed to load ' + file, e);
+      }
+    }
+
+    function buildQuestionSetToggles() {
+      const container = document.getElementById('questionSetToggles');
+      container.innerHTML = '';
+      for (const name of Object.keys(questionSets)) {
+        const count = questionSets[name].length;
+        const row = document.createElement('div');
+        row.className = 'setting-row';
+        row.style.marginTop = '0.25rem';
+        row.innerHTML = `<label class="toggle-label">
+          <input type="checkbox" checked data-set="${name}" onchange="toggleQuestionSet(this)">
+          <span class="toggle-text">${name} (${count} questions)</span>
+        </label>`;
+        container.appendChild(row);
+      }
+    }
+
+    function toggleQuestionSet(checkbox) {
+      enabledSets[checkbox.dataset.set] = checkbox.checked;
+      rebuildQuestions();
+    }
+
+    function rebuildQuestions() {
+      questions = [];
+      for (const name of Object.keys(questionSets)) {
+        if (enabledSets[name]) {
+          questions = questions.concat(questionSets[name]);
+        }
+      }
+      // Sync question count slider to available pool
+      const slider = document.getElementById('questionCountSetting');
+      slider.max = questions.length;
+      if (parseInt(slider.value) > questions.length) slider.value = questions.length;
+      document.getElementById('questionCountLabel').textContent = slider.value;
+
+      buildMoneyLadder();
+      document.getElementById('startDescription').innerHTML =
+        `Answer up to ${questions.length} questions with shuffled difficulty.<br>How far can you go?`;
+    }
+
+    function buildMoneyLadder() {
+      const ladder = document.getElementById('moneyLadder');
+      ladder.innerHTML = '';
+      // Show in reverse order (highest at top)
+      for (let i = questions.length - 1; i >= 0; i--) {
+        const step = document.createElement('div');
+        step.className = 'step';
+        step.id = `ladder-${i}`;
+        step.textContent = `$${questions[i].value.toLocaleString()}`;
+        ladder.appendChild(step);
+      }
+    }
+
+    function updateLadder() {
+      questions.forEach((_, i) => {
+        const step = document.getElementById(`ladder-${i}`);
+        if (!step) return;
+        step.className = 'step';
+        if (i < currentIndex) step.classList.add('completed');
+        if (i === currentIndex) step.classList.add('current');
+      });
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildGameSequence() {
+      // Shuffle questions
+      const shuffledQ = shuffle(questions).slice(0, questionCount).map(q => ({ type: 'question', data: q }));
+      if (!adsEnabled || adImages.length === 0) return shuffledQ;
+
+      // Shuffle ads and cycle them every N questions throughout the full set
+      const shuffledAds = shuffle(adImages);
+      const seq = [];
+      let adIdx = 0;
+      for (let i = 0; i < shuffledQ.length; i++) {
+        seq.push(shuffledQ[i]);
+        if ((i + 1) % adInterval === 0) {
+          seq.push({ type: 'ad', data: shuffledAds[adIdx % shuffledAds.length] });
+          adIdx++;
+        }
+      }
+      return seq;
+    }
+
+    function startGame() {
+      stopRestart();
+      currentIndex = 0;
+      score = 0;
+      correctCount = 0;
+      streak = 0;
+      bestStreak = 0;
+
+      questionCount = parseInt(document.getElementById('questionCountSetting').value);
+      questionTime = parseInt(document.getElementById('timerSetting').value);
+      advanceDelay = parseInt(document.getElementById('advanceSetting').value);
+      adInterval = parseInt(document.getElementById('adIntervalSetting').value);
+      adDisplayTime = parseInt(document.getElementById('adSetting').value);
+      resultsDelay = parseInt(document.getElementById('resultsSetting').value);
+      loopMode = document.getElementById('loopToggle').checked;
+      adsEnabled = document.getElementById('adsToggle').checked;
+
+      if (gameMode === 'jeopardy') {
+        startJeopardy();
+        return;
+      }
+
+      rebuildQuestions();
+      gameSequence = buildGameSequence();
+
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('resultsScreen').classList.remove('active');
+      document.getElementById('adPanel').classList.remove('active');
+      document.getElementById('questionPanel').classList.add('active');
+
+      const loopBadge = document.getElementById('loopBadge');
+      loopBadge.classList.toggle('visible', loopMode);
+
+      document.getElementById('roundCounter').textContent = round;
+
+      showNext();
+    }
+
+    function showNext() {
+      if (currentIndex >= gameSequence.length) {
+        showResults();
+        return;
+      }
+      const item = gameSequence[currentIndex];
+      if (item.type === 'ad') {
+        showAd(item.data);
+      } else {
+        showQuestion();
+      }
+    }
+
+    function showAd(src) {
+      document.getElementById('questionPanel').classList.remove('active');
+      document.getElementById('adPanel').classList.add('active');
+      document.getElementById('adImage').src = src;
+
+      let remaining = adDisplayTime;
+      const countdown = document.getElementById('adCountdown');
+      countdown.textContent = remaining;
+
+      clearInterval(adTimerInterval);
+      adTimerInterval = setInterval(() => {
+        remaining--;
+        countdown.textContent = remaining;
+        if (remaining <= 0) {
+          clearInterval(adTimerInterval);
+          document.getElementById('adPanel').classList.remove('active');
+          currentIndex++;
+          showNext();
+        }
+      }, 1000);
+    }
+
+    function showQuestion() {
+      document.getElementById('adPanel').classList.remove('active');
+      document.getElementById('questionPanel').classList.add('active');
+
+      const item = gameSequence[currentIndex];
+      const q = item.data;
+
+      const questionCount = gameSequence.filter(s => s.type === 'question').length;
+      const questionNum = gameSequence.slice(0, currentIndex + 1).filter(s => s.type === 'question').length;
+
+      document.getElementById('currentScore').textContent = `$${score.toLocaleString()}`;
+      document.getElementById('questionCounter').textContent = `${questionNum}/${questionCount}`;
+      document.getElementById('streakCounter').textContent = streak;
+
+      const badge = document.getElementById('difficultyBadge');
+      badge.textContent = q.difficulty;
+      badge.className = `difficulty difficulty-${q.difficulty.toLowerCase()}`;
+
+      document.getElementById('questionValue').textContent = `$${q.value.toLocaleString()}`;
+      document.getElementById('questionText').textContent = q.question;
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      letters.forEach((letter, idx) => {
+        if (!q.options[letter]) return;
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${letter}</span><span>${q.options[letter]}</span>`;
+        btn.onclick = () => selectAnswer(letter, btn);
+        container.appendChild(btn);
+        // Stagger entrance animation with dramatic delays
+        setTimeout(() => btn.classList.add('slide-in'), 150 * idx);
+      });
+
+      document.getElementById('btnNext').classList.remove('visible');
+      hideReference();
+      stopAutoAdvance();
+      updateLadder();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const fill = document.getElementById('timerFill');
+      fill.className = 'timer-fill';
+      let remaining = questionTime * 10; // tenths of a second
+      const total = remaining;
+
+      timerInterval = setInterval(() => {
+        remaining--;
+        const pct = (remaining / total) * 100;
+        fill.style.width = pct + '%';
+
+        if (pct < 30) fill.classList.add('warning');
+
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          fill.classList.add('expired');
+          timeUp();
+        }
+      }, 100);
+    }
+
+    function timeUp() {
+      const q = gameSequence[currentIndex].data;
+      const btns = document.querySelectorAll('.option-btn');
+      let correctBtnRef = null;
+      btns.forEach(btn => {
+        btn.classList.add('disabled');
+        const letter = btn.querySelector('.option-letter').textContent;
+        if (letter === q.answer) {
+          btn.classList.add('correct');
+          celebrateCorrect(btn);
+          correctBtnRef = btn;
+        }
+      });
+      if (correctBtnRef) revealAnswer(correctBtnRef, [...btns]);
+      streak = 0;
+      document.getElementById('streakCounter').textContent = streak;
+      document.getElementById('btnNext').classList.add('visible');
+      showReference(q.reference);
+      startAutoAdvance();
+    }
+
+    function revealAnswer(correctBtn, allBtns) {
+      // Phase 1: fall away all non-correct buttons with staggered delays
+      allBtns.forEach((b, i) => {
+        if (b !== correctBtn && !b.classList.contains('correct')) {
+          setTimeout(() => b.classList.add('fall-away'), i * 120);
+        }
+      });
+
+      // Phase 2: after fall-away, promote correct to hero with extreme effects
+      setTimeout(() => {
+        correctBtn.classList.add('hero');
+        correctBtn.style.animation = 'heroEnter 0.8s ease-out, heroGlow 1.5s ease-in-out 0.8s infinite, borderRainbow 3s linear 1.6s infinite';
+
+        // Spawn extra confetti burst from the hero button
+        const rect = correctBtn.getBoundingClientRect();
+        spawnShockwave(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+        document.getElementById('referencePanel').classList.add('hero');
+
+        // Pulse the correct letter
+        const letter = correctBtn.querySelector('.option-letter');
+        if (letter) letter.style.animation = 'pulseGlow 1s ease-in-out infinite';
+      }, 600);
+    }
+
+    function showReference(url) {
+      const panel = document.getElementById('referencePanel');
+      if (!url) {
+        panel.classList.remove('visible');
+        return;
+      }
+      const link = document.getElementById('refLink');
+      link.href = url;
+      link.textContent = url;
+
+      const qrImg = document.getElementById('refQrCode');
+      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(url);
+      qrImg.src = qrUrl;
+
+      panel.classList.add('visible');
+    }
+
+    function hideReference() {
+      const panel = document.getElementById('referencePanel');
+      panel.classList.remove('visible');
+      panel.classList.remove('hero');
+    }
+
+    function startAutoAdvance() {
+      stopAutoAdvance();
+      let remaining = advanceDelay;
+      const indicator = document.getElementById('autoAdvanceIndicator');
+      const countdown = document.getElementById('advanceCountdown');
+      countdown.textContent = remaining;
+      indicator.classList.add('visible');
+
+      autoAdvanceInterval = setInterval(() => {
+        remaining--;
+        countdown.textContent = remaining;
+        if (remaining <= 0) {
+          stopAutoAdvance();
+          nextQuestion();
+        }
+      }, 1000);
+    }
+
+    function stopAutoAdvance() {
+      clearInterval(autoAdvanceInterval);
+      autoAdvanceInterval = null;
+      document.getElementById('autoAdvanceIndicator').classList.remove('visible');
+    }
+
+    function selectAnswer(letter, btn) {
+      clearInterval(timerInterval);
+      const q = gameSequence[currentIndex].data;
+      const btns = document.querySelectorAll('.option-btn');
+
+      btns.forEach(b => b.classList.add('disabled'));
+
+      let correctBtnRef = null;
+
+      if (letter === q.answer) {
+        btn.classList.add('correct');
+        score += q.value;
+        correctCount++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        celebrateCorrect(btn);
+        correctBtnRef = btn;
+        revealAnswer(btn, [...btns]);
+      } else {
+        btn.classList.add('wrong');
+        streak = 0;
+        // Screen shake on wrong answer
+        document.querySelector('.question-card, .jeopardy-question').style.animation = 'screenShake 0.5s ease-out';
+        setTimeout(() => {
+          document.querySelectorAll('.question-card, .jeopardy-question').forEach(el => el.style.animation = '');
+        }, 600);
+        // Flash red overlay
+        spawnWrongFlash();
+        // Reveal correct answer after a brief delay
+        setTimeout(() => {
+          btns.forEach(b => {
+            const l = b.querySelector('.option-letter').textContent;
+            if (l === q.answer) {
+              b.classList.add('correct');
+              celebrateCorrect(b);
+              correctBtnRef = b;
+              revealAnswer(b, [...btns]);
+            }
+          });
+        }, 600);
+      }
+
+      document.getElementById('currentScore').textContent = `$${score.toLocaleString()}`;
+      document.getElementById('streakCounter').textContent = streak;
+      document.getElementById('btnNext').classList.add('visible');
+      showReference(q.reference);
+      startAutoAdvance();
+    }
+
+    function nextQuestion() {
+      stopAutoAdvance();
+      currentIndex++;
+      showNext();
+    }
+
+    function showResults() {
+      document.getElementById('questionPanel').classList.remove('active');
+      const screen = document.getElementById('resultsScreen');
+      screen.classList.add('active');
+
+      const totalQuestions = gameSequence.filter(s => s.type === 'question').length;
+      const title = document.getElementById('resultsTitle');
+      if (correctCount === totalQuestions) {
+        title.textContent = 'Battle Bits Master!';
+      } else if (correctCount >= 7) {
+        title.textContent = 'Impressive!';
+      } else if (correctCount >= 4) {
+        title.textContent = 'Not Bad!';
+      } else {
+        title.textContent = 'Better Luck Next Time';
+      }
+
+      document.getElementById('finalScore').textContent = `$${score.toLocaleString()}`;
+      document.getElementById('resultsCorrect').textContent = `${correctCount} of ${totalQuestions} correct`;
+      document.getElementById('resultsBestStreak').textContent = `Best streak: ${bestStreak}`;
+
+      updateLadder();
+
+      if (loopMode) {
+        startRestart();
+      }
+    }
+
+    function startRestart() {
+      stopRestart();
+      let remaining = resultsDelay;
+      const indicator = document.getElementById('resultsRestart');
+      const countdown = document.getElementById('restartCountdown');
+      countdown.textContent = remaining;
+      indicator.classList.add('visible');
+
+      restartInterval = setInterval(() => {
+        remaining--;
+        countdown.textContent = remaining;
+        if (remaining <= 0) {
+          stopRestart();
+          round++;
+          startGame();
+        }
+      }, 1000);
+    }
+
+    function stopRestart() {
+      clearInterval(restartInterval);
+      restartInterval = null;
+      const indicator = document.getElementById('resultsRestart');
+      if (indicator) indicator.classList.remove('visible');
+    }
+
+    // ── Game Mode ──
+    function setGameMode(mode) {
+      gameMode = mode;
+      document.getElementById('modeMillionaire').classList.toggle('active', mode === 'millionaire');
+      document.getElementById('modeJeopardy').classList.toggle('active', mode === 'jeopardy');
+
+      // Adjust default question count for Jeopardy (25 fits a 5x5 board on 16:9)
+      const slider = document.getElementById('questionCountSetting');
+      if (mode === 'jeopardy' && parseInt(slider.value) > 25) {
+        slider.value = 25;
+        document.getElementById('questionCountLabel').textContent = '25';
+      } else if (mode === 'millionaire') {
+        slider.value = slider.max;
+        document.getElementById('questionCountLabel').textContent = slider.max;
+      }
+    }
+
+    function setJeopardyMode(mode) {
+      jeopardyMode = mode;
+      document.getElementById('jqModeManual').classList.toggle('active', mode === 'manual');
+      document.getElementById('jqModeAuto').classList.toggle('active', mode === 'auto');
+    }
+
+    // ── Jeopardy Mode ──
+    function startJeopardy() {
+      rebuildQuestions();
+      // Cap at 25 for a clean 5x5 board on 16:9 screens (unless user chose less)
+      const jeopardyCap = Math.min(questionCount, 25);
+      jeopardyQuestions = shuffle(questions).slice(0, jeopardyCap);
+      jeopardyUsed = new Set();
+      jeopardyScore = 0;
+
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('resultsScreen').classList.remove('active');
+      document.getElementById('questionPanel').classList.remove('active');
+      document.getElementById('jeopardyQuestion').classList.remove('active');
+      document.getElementById('jeopardyBoard').classList.remove('active');
+
+      updateJeopardyScoreboard();
+
+      // Always show the board first, then pick
+      buildJeopardyGrid();
+      document.getElementById('jeopardyBoard').classList.add('active');
+
+      if (jeopardyMode === 'auto') {
+        // Animated scan to pick the first question
+        jqAnimatedPick();
+      }
+    }
+
+    function buildJeopardyGrid() {
+      const grid = document.getElementById('jeopardyGrid');
+      grid.innerHTML = '';
+
+      // Group by difficulty
+      const categories = {};
+      jeopardyQuestions.forEach((q, idx) => {
+        const cat = q.difficulty || 'General';
+        if (!categories[cat]) categories[cat] = [];
+        categories[cat].push({ question: q, index: idx });
+      });
+
+      const catNames = Object.keys(categories);
+      const maxRows = Math.max(...catNames.map(c => categories[c].length));
+
+      grid.style.gridTemplateColumns = `repeat(${catNames.length}, 1fr)`;
+
+      // Header row
+      catNames.forEach(name => {
+        const header = document.createElement('div');
+        header.className = 'cat-header';
+        header.textContent = name;
+        grid.appendChild(header);
+      });
+
+      // Value rows
+      for (let row = 0; row < maxRows; row++) {
+        catNames.forEach(cat => {
+          const items = categories[cat];
+          if (row < items.length) {
+            const item = items[row];
+            const cell = document.createElement('div');
+            cell.className = 'jeopardy-cell';
+            cell.id = `jcell-${item.index}`;
+            cell.textContent = `$${item.question.value.toLocaleString()}`;
+            cell.onclick = () => jeopardySelectQuestion(item.index);
+            cell.style.opacity = '0';
+            if (jeopardyUsed.has(item.index)) cell.classList.add('used');
+            grid.appendChild(cell);
+            // Staggered 3D flip-in animation
+            const delay = (row * catNames.length + catNames.indexOf(cat)) * 60;
+            setTimeout(() => {
+              cell.style.opacity = '1';
+              cell.style.animation = `jeopardyCellReveal 0.5s ease-out forwards`;
+            }, delay);
+          } else {
+            const empty = document.createElement('div');
+            empty.style.visibility = 'hidden';
+            grid.appendChild(empty);
+          }
+        });
+      }
+    }
+
+    function updateJeopardyScoreboard() {
+      document.getElementById('jeopardyScore').textContent = jeopardyScore.toLocaleString();
+      document.getElementById('jeopardyAnswered').textContent = jeopardyUsed.size + ' / ' + jeopardyQuestions.length;
+      // Update live scorebar in question view
+      document.getElementById('jqLiveScore').textContent = jeopardyScore.toLocaleString();
+      document.getElementById('jqLiveProgress').textContent = jeopardyUsed.size;
+      document.getElementById('jqLiveTotal').textContent = jeopardyQuestions.length;
+    }
+
+    function jeopardySelectQuestion(idx) {
+      if (jeopardyUsed.has(idx)) return;
+      jqCurrentQuestion = jeopardyQuestions[idx];
+
+      document.getElementById('jeopardyBoard').classList.remove('active');
+      document.getElementById('jeopardyQuestion').classList.add('active');
+
+      const q = jqCurrentQuestion;
+      const badge = document.getElementById('jqDifficultyBadge');
+      badge.textContent = q.difficulty;
+      badge.className = `difficulty difficulty-${q.difficulty.toLowerCase()}`;
+      document.getElementById('jqValue').textContent = `$${q.value.toLocaleString()}`;
+      document.getElementById('jqQuestionText').textContent = q.question;
+
+      const container = document.getElementById('jqOptionsContainer');
+      container.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach((letter, i) => {
+        if (!q.options[letter]) return;
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${letter}</span><span>${q.options[letter]}</span>`;
+        btn.onclick = () => jeopardyAnswer(letter, btn, idx);
+        container.appendChild(btn);
+        setTimeout(() => btn.classList.add('slide-in'), 150 * i);
+      });
+
+      const backBtn = document.getElementById('jqBackBtn');
+      backBtn.style.display = 'none';
+      backBtn.textContent = 'Back to Board';
+      document.getElementById('jqAutoAdvance').classList.remove('visible');
+      jqHideReference();
+
+      // Start timer
+      jqStartTimer();
+    }
+
+    function jqStartTimer() {
+      clearInterval(jqTimerInterval);
+      const fill = document.getElementById('jqTimerFill');
+      fill.className = 'timer-fill';
+      let remaining = questionTime * 10;
+      const total = remaining;
+
+      jqTimerInterval = setInterval(() => {
+        remaining--;
+        const pct = (remaining / total) * 100;
+        fill.style.width = pct + '%';
+        if (pct < 30) fill.classList.add('warning');
+        if (remaining <= 0) {
+          clearInterval(jqTimerInterval);
+          fill.classList.add('expired');
+          jqTimeUp();
+        }
+      }, 100);
+    }
+
+    function jqTimeUp() {
+      clearTimeout(jqAutoAnswerTimeout); // Cancel auto-answer if timer beat it
+      const q = jqCurrentQuestion;
+      const idx = jeopardyQuestions.indexOf(q);
+      jeopardyUsed.add(idx);
+      const cell = document.getElementById(`jcell-${idx}`);
+      if (cell) { cell.style.animation = 'jeopardyCellUsed 0.5s ease-out forwards'; cell.classList.add('used'); }
+
+      const btns = document.querySelectorAll('#jqOptionsContainer .option-btn');
+      let correctBtn = null;
+      btns.forEach(btn => {
+        btn.classList.add('disabled');
+        const letter = btn.querySelector('.option-letter').textContent;
+        if (letter === q.answer) {
+          btn.classList.add('correct');
+          correctBtn = btn;
+          celebrateCorrect(btn);
+        }
+      });
+      if (correctBtn) jqRevealAnswer(correctBtn, [...btns]);
+      jqShowReference(q.reference);
+      updateJeopardyScoreboard();
+      jqShowBackBtn();
+    }
+
+    function jeopardyAnswer(letter, btn, idx) {
+      clearInterval(jqTimerInterval);
+      const q = jqCurrentQuestion;
+      jeopardyUsed.add(idx);
+      const cell = document.getElementById(`jcell-${idx}`);
+      if (cell) { cell.style.animation = 'jeopardyCellUsed 0.5s ease-out forwards'; cell.classList.add('used'); }
+
+      const btns = document.querySelectorAll('#jqOptionsContainer .option-btn');
+      btns.forEach(b => b.classList.add('disabled'));
+
+      let correctBtn = null;
+      if (letter === q.answer) {
+        btn.classList.add('correct');
+        jeopardyScore += q.value;
+        celebrateCorrect(btn);
+        correctBtn = btn;
+        jqRevealAnswer(btn, [...btns]);
+      } else {
+        btn.classList.add('wrong');
+        jeopardyScore -= q.value;
+        // Screen shake + red flash
+        document.querySelector('.jeopardy-question').style.animation = 'screenShake 0.5s ease-out';
+        setTimeout(() => document.querySelector('.jeopardy-question').style.animation = '', 600);
+        spawnWrongFlash();
+        spawnFloatingText(btn.getBoundingClientRect().left + btn.getBoundingClientRect().width / 2, btn.getBoundingClientRect().top - 20, '-$' + q.value.toLocaleString());
+        setTimeout(() => {
+          btns.forEach(b => {
+            const l = b.querySelector('.option-letter').textContent;
+            if (l === q.answer) {
+              b.classList.add('correct');
+              celebrateCorrect(b);
+              jqRevealAnswer(b, [...btns]);
+            }
+          });
+        }, 600);
+      }
+
+      jqShowReference(q.reference);
+      updateJeopardyScoreboard();
+      jqShowBackBtn();
+    }
+
+    function jqRevealAnswer(correctBtn, allBtns) {
+      allBtns.forEach((b, i) => {
+        if (b !== correctBtn && !b.classList.contains('correct')) {
+          setTimeout(() => b.classList.add('fall-away'), i * 120);
+        }
+      });
+      setTimeout(() => {
+        correctBtn.classList.add('hero');
+        correctBtn.style.animation = 'heroEnter 0.8s ease-out, heroGlow 1.5s ease-in-out 0.8s infinite, borderRainbow 3s linear 1.6s infinite';
+        const rect = correctBtn.getBoundingClientRect();
+        spawnShockwave(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        document.getElementById('jqReferencePanel').classList.add('hero');
+        const letter = correctBtn.querySelector('.option-letter');
+        if (letter) letter.style.animation = 'pulseGlow 1s ease-in-out infinite';
+      }, 600);
+    }
+
+    function jqShowReference(url) {
+      const panel = document.getElementById('jqReferencePanel');
+      if (!url) { panel.classList.remove('visible'); return; }
+      document.getElementById('jqRefLink').href = url;
+      document.getElementById('jqRefLink').textContent = url;
+      document.getElementById('jqRefQrCode').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(url);
+      panel.classList.add('visible');
+    }
+
+    function jqHideReference() {
+      const panel = document.getElementById('jqReferencePanel');
+      panel.classList.remove('visible');
+      panel.classList.remove('hero');
+    }
+
+    function jqShowBackBtn() {
+      // In auto mode, hide the manual back button
+      if (jeopardyMode === 'auto') {
+        document.getElementById('jqBackBtn').style.display = 'none';
+      } else {
+        document.getElementById('jqBackBtn').style.display = '';
+      }
+
+      // Auto-advance back to board
+      clearInterval(jqAutoAdvanceInterval);
+      let remaining = advanceDelay;
+      const indicator = document.getElementById('jqAutoAdvance');
+      const countdown = document.getElementById('jqAdvanceCountdown');
+      countdown.textContent = remaining;
+      indicator.classList.add('visible');
+
+      jqAutoAdvanceInterval = setInterval(() => {
+        remaining--;
+        countdown.textContent = remaining;
+        if (remaining <= 0) {
+          clearInterval(jqAutoAdvanceInterval);
+          jeopardyBackToBoard();
+        }
+      }, 1000);
+    }
+
+    function jeopardyPickRandom() {
+      const available = [];
+      jeopardyQuestions.forEach((q, idx) => {
+        if (!jeopardyUsed.has(idx)) available.push(idx);
+      });
+      if (available.length === 0) return null;
+      return available[Math.floor(Math.random() * available.length)];
+    }
+
+    function jqAnimatedPick() {
+      const targetIdx = jeopardyPickRandom();
+      if (targetIdx === null) { jeopardyShowResults(); return; }
+
+      // Gather available cell elements
+      const available = [];
+      jeopardyQuestions.forEach((q, idx) => {
+        if (!jeopardyUsed.has(idx)) available.push(idx);
+      });
+      if (available.length <= 1) {
+        // Only one left, just select it with a flash
+        const cell = document.getElementById(`jcell-${targetIdx}`);
+        if (cell) cell.classList.add('scan-selected');
+        setTimeout(() => jeopardySelectQuestion(targetIdx), 800);
+        return;
+      }
+
+      // Scanning animation: highlight random cells with accelerating speed, then decelerate to land on target
+      const totalSteps = 15 + Math.floor(Math.random() * 10); // 15-25 scan steps
+      let step = 0;
+      let prevCell = null;
+
+      function scanStep() {
+        // Remove previous highlight
+        if (prevCell) prevCell.classList.remove('scanning');
+
+        if (step >= totalSteps) {
+          // Final selection — land on the target
+          const finalCell = document.getElementById(`jcell-${targetIdx}`);
+          if (finalCell) {
+            finalCell.classList.add('scan-selected');
+            // Shockwave from the selected cell
+            const rect = finalCell.getBoundingClientRect();
+            spawnShockwave(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          }
+          // Open the question after a dramatic pause
+          setTimeout(() => {
+            if (finalCell) finalCell.classList.remove('scan-selected');
+            jeopardySelectQuestion(targetIdx);
+            // In auto mode, auto-answer after some time
+            if (jeopardyMode === 'auto') {
+              jqScheduleAutoAnswer(targetIdx);
+            }
+          }, 1800);
+          return;
+        }
+
+        // Pick a random available cell to highlight (avoid landing on target until final step)
+        let scanIdx;
+        if (step >= totalSteps - 3) {
+          // Last few steps: bias toward cells near the target in the grid
+          const nearby = available.filter(i => Math.abs(i - targetIdx) <= 3 && i !== targetIdx);
+          scanIdx = nearby.length > 0 ? nearby[Math.floor(Math.random() * nearby.length)] : available[Math.floor(Math.random() * available.length)];
+        } else {
+          scanIdx = available[Math.floor(Math.random() * available.length)];
+        }
+
+        const cell = document.getElementById(`jcell-${scanIdx}`);
+        if (cell) cell.classList.add('scanning');
+        prevCell = cell;
+        step++;
+
+        // Speed curve: start moderate, slow down toward the end (like a roulette wheel)
+        const progress = step / totalSteps;
+        const delay = 150 + Math.pow(progress, 2.2) * 600;
+        jqScanInterval = setTimeout(scanStep, delay);
+      }
+
+      scanStep();
+    }
+
+    function jqScheduleAutoAnswer(idx) {
+      // Wait for options to load, then "think" for a moment, then auto-answer
+      const thinkTime = 2000 + Math.random() * 3000; // 2-5 seconds of "thinking"
+      jqAutoAnswerTimeout = setTimeout(() => {
+        const q = jeopardyQuestions[idx];
+        if (!q) return;
+
+        // Find the correct answer button and click it
+        const btns = document.querySelectorAll('#jqOptionsContainer .option-btn');
+        let targetBtn = null;
+        btns.forEach(btn => {
+          if (btn.classList.contains('disabled')) return;
+          const letter = btn.querySelector('.option-letter').textContent;
+          if (letter === q.answer) targetBtn = btn;
+        });
+
+        if (targetBtn && !targetBtn.classList.contains('disabled')) {
+          // Simulate hovering over wrong answers first for drama
+          const wrongBtns = [...btns].filter(b => b !== targetBtn && !b.classList.contains('disabled'));
+          let fakeHoverCount = 0;
+          const maxFakes = Math.min(wrongBtns.length, 1 + Math.floor(Math.random() * 2));
+
+          function fakeHover() {
+            if (fakeHoverCount >= maxFakes) {
+              // Finally click the correct answer
+              targetBtn.click();
+              return;
+            }
+            const fakeBtn = wrongBtns[fakeHoverCount];
+            fakeBtn.style.outline = '2px solid var(--yellow)';
+            fakeBtn.style.outlineOffset = '2px';
+            setTimeout(() => {
+              fakeBtn.style.outline = '';
+              fakeBtn.style.outlineOffset = '';
+              fakeHoverCount++;
+              setTimeout(fakeHover, 400 + Math.random() * 600);
+            }, 500 + Math.random() * 500);
+          }
+
+          fakeHover();
+        }
+      }, thinkTime);
+    }
+
+    function jeopardyBackToBoard() {
+      clearInterval(jqAutoAdvanceInterval);
+      clearInterval(jqTimerInterval);
+      clearTimeout(jqAutoAnswerTimeout);
+      document.getElementById('jqAutoAdvance').classList.remove('visible');
+      document.getElementById('jeopardyQuestion').classList.remove('active');
+
+      // Check if all questions used
+      if (jeopardyUsed.size >= jeopardyQuestions.length) {
+        jeopardyShowResults();
+        return;
+      }
+
+      // Always return to board
+      buildJeopardyGrid();
+      document.getElementById('jeopardyBoard').classList.add('active');
+
+      if (jeopardyMode === 'auto') {
+        // Animated scan to pick next question
+        setTimeout(() => jqAnimatedPick(), 600);
+      }
+    }
+
+    function jeopardyShowResults() {
+      document.getElementById('jeopardyBoard').classList.remove('active');
+      const screen = document.getElementById('resultsScreen');
+      screen.classList.add('active');
+
+      const title = document.getElementById('resultsTitle');
+      if (jeopardyScore > 0) {
+        title.textContent = 'Great Game!';
+      } else {
+        title.textContent = 'Better Luck Next Time';
+      }
+
+      document.getElementById('finalScore').textContent = `$${jeopardyScore.toLocaleString()}`;
+      document.getElementById('resultsCorrect').textContent = `${jeopardyUsed.size} questions answered`;
+      document.getElementById('resultsBestStreak').textContent = '';
+
+      if (loopMode) startRestart();
+    }
+
+    // ── Confetti system ──
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function celebrateCorrect(originBtn) {
+      const rect = originBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const colors = ['#34d399', '#a855f7', '#fbbf24', '#f472b6', '#60a5fa', '#fb923c', '#c084fc', '#ff6b6b', '#4ecdc4', '#ffe66d'];
+      const shapes = ['rect', 'circle', 'star', 'triangle', 'ring'];
+
+      // Massive initial burst — 150 particles from button center
+      for (let i = 0; i < 150; i++) {
+        const angle = (Math.PI * 2 * i) / 150 + (Math.random() - 0.5) * 0.8;
+        const speed = 4 + Math.random() * 12;
+        confettiParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 3 + Math.random() * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1, decay: 0.005 + Math.random() * 0.01,
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 20,
+          shape: shapes[Math.floor(Math.random() * shapes.length)],
+          wobble: Math.random() * 10, wobbleSpeed: 0.05 + Math.random() * 0.1
+        });
+      }
+
+      // Secondary rain from top — 80 particles falling down
+      for (let i = 0; i < 80; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 100,
+          vx: (Math.random() - 0.5) * 3,
+          vy: 2 + Math.random() * 4,
+          size: 4 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1, decay: 0.004 + Math.random() * 0.008,
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 15,
+          shape: shapes[Math.floor(Math.random() * shapes.length)],
+          wobble: Math.random() * 10, wobbleSpeed: 0.03 + Math.random() * 0.07
+        });
+      }
+
+      // Sparkle ring expanding from center — 40 particles
+      for (let i = 0; i < 40; i++) {
+        const angle = (Math.PI * 2 * i) / 40;
+        confettiParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * (6 + Math.random() * 3),
+          vy: Math.sin(angle) * (6 + Math.random() * 3),
+          size: 2 + Math.random() * 3,
+          color: '#ffffff',
+          life: 1, decay: 0.02 + Math.random() * 0.02,
+          rotation: 0, rotSpeed: 0,
+          shape: 'circle',
+          wobble: 0, wobbleSpeed: 0,
+          sparkle: true
+        });
+      }
+
+      // Shockwave element
+      spawnShockwave(cx, cy);
+
+      // Floating score text
+      spawnFloatingText(cx, cy - 40, '+$' + (gameMode === 'jeopardy' ? (jqCurrentQuestion?.value || '').toLocaleString() : (gameSequence?.[currentIndex]?.data?.value || '').toLocaleString()));
+
+      if (!confettiAnimId) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function spawnShockwave(x, y) {
+      const el = document.createElement('div');
+      el.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:60px;height:60px;margin:-30px 0 0 -30px;border:3px solid var(--green);border-radius:50%;pointer-events:none;z-index:10001;animation:shockwave 0.6s ease-out forwards;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+      // Second delayed shockwave
+      setTimeout(() => {
+        const el2 = document.createElement('div');
+        el2.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:40px;height:40px;margin:-20px 0 0 -20px;border:2px solid var(--accent);border-radius:50%;pointer-events:none;z-index:10001;animation:shockwave 0.8s ease-out forwards;`;
+        document.body.appendChild(el2);
+        setTimeout(() => el2.remove(), 900);
+      }, 150);
+    }
+
+    function spawnFloatingText(x, y, text) {
+      const isNeg = text.startsWith('-');
+      const color = isNeg ? 'var(--red)' : 'var(--green)';
+      const el = document.createElement('div');
+      el.textContent = text;
+      el.style.cssText = `position:fixed;left:${x}px;top:${y}px;transform:translateX(-50%);color:${color};font-size:1.8rem;font-weight:900;pointer-events:none;z-index:10001;animation:floatUp 1.2s ease-out forwards;text-shadow:0 0 15px ${color};`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+
+    function spawnWrongFlash() {
+      const el = document.createElement('div');
+      el.style.cssText = 'position:fixed;inset:0;background:rgba(248,113,113,0.15);pointer-events:none;z-index:10000;transition:opacity 0.4s;';
+      document.body.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; }, 100);
+      setTimeout(() => el.remove(), 600);
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12; // gravity
+        p.vx *= 0.99;
+        p.life -= p.decay;
+        p.rotation += p.rotSpeed;
+        // Wobble for falling effect
+        if (p.wobble) {
+          p.wobble += p.wobbleSpeed;
+          p.x += Math.sin(p.wobble) * 0.8;
+        }
+
+        if (p.life <= 0) return;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.globalAlpha = Math.max(0, p.life);
+
+        if (p.sparkle) {
+          // Sparkle effect — pulsing glow
+          const pulse = 0.5 + Math.sin(Date.now() * 0.01 + p.x) * 0.5;
+          confettiCtx.globalAlpha = Math.max(0, p.life) * pulse;
+          confettiCtx.shadowBlur = 12;
+          confettiCtx.shadowColor = p.color;
+        }
+
+        confettiCtx.fillStyle = p.color;
+
+        if (p.shape === 'rect') {
+          confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        } else if (p.shape === 'circle') {
+          confettiCtx.beginPath();
+          confettiCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          confettiCtx.fill();
+        } else if (p.shape === 'star') {
+          drawStar(confettiCtx, 0, 0, 5, p.size / 2, p.size / 4);
+        } else if (p.shape === 'triangle') {
+          confettiCtx.beginPath();
+          confettiCtx.moveTo(0, -p.size / 2);
+          confettiCtx.lineTo(-p.size / 2, p.size / 2);
+          confettiCtx.lineTo(p.size / 2, p.size / 2);
+          confettiCtx.closePath();
+          confettiCtx.fill();
+        } else if (p.shape === 'ring') {
+          confettiCtx.beginPath();
+          confettiCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          confettiCtx.strokeStyle = p.color;
+          confettiCtx.lineWidth = 2;
+          confettiCtx.stroke();
+        }
+
+        confettiCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(p => p.life > 0);
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiAnimId = null;
+      }
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+      let rot = Math.PI / 2 * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerR);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Load on page init
+    Promise.all([loadAllQuestions(), loadAds()]);
+
+    // ── Debug Terminal ──
+    function toggleTerminal() {
+      document.getElementById('debugTerminal').classList.toggle('collapsed');
+    }
+
+    const debugMessages = [
+      { level: 'info', service: 'dd-rum', msg: 'Emitting Real User Monitoring event: view_load latency={lat}ms' },
+      { level: 'info', service: 'dd-rum', msg: 'RUM session active. Tracking user interactions. session_id={sid}' },
+      { level: 'info', service: 'dd-rum', msg: 'Browser performance entry collected: LCP={lat}ms FID={small}ms CLS=0.0{tiny}' },
+      { level: 'info', service: 'dd-rum', msg: 'RUM view update dispatched. view.time_spent={lat}ms' },
+      { level: 'debug', service: 'dd-rum', msg: 'Recording user action: click on .option-btn duration={small}ms' },
+      { level: 'debug', service: 'dd-rum', msg: 'Flushing RUM event batch. queue_size={batch} events' },
+      { level: 'trace', service: 'otel-sdk', msg: 'Shipping oTel trace: span_id={hex8} trace_id={hex16} name="trivia.question.render"' },
+      { level: 'trace', service: 'otel-sdk', msg: 'oTel span completed: name="trivia.answer.submit" duration={small}ms status=OK' },
+      { level: 'trace', service: 'otel-sdk', msg: 'Propagating W3C tracecontext: traceparent=00-{hex16}-{hex8}-01' },
+      { level: 'trace', service: 'otel-sdk', msg: 'oTel metric exported: trivia.questions.answered count={batch} gauge' },
+      { level: 'trace', service: 'otel-sdk', msg: 'Exporting oTel span batch via OTLP/HTTP. spans={batch} resource=battle-bits-trivia' },
+      { level: 'info', service: 'dd-agent', msg: 'Emitting security telemetry: event_type=user.interaction severity=low category=OCSF.1001' },
+      { level: 'info', service: 'dd-agent', msg: 'Security signal dispatched: rule="game_state_change" finding_type=informational' },
+      { level: 'info', service: 'dd-agent', msg: 'Telemetry heartbeat OK. agent_version=7.52.1 uptime={lat}s endpoints_healthy=true' },
+      { level: 'info', service: 'dd-agent', msg: 'Forwarding security event to SIEM pipeline. event_class=Application Activity schema=OCSF' },
+      { level: 'debug', service: 'dd-agent', msg: 'StatsD metric flushed: trivia.score.total:{score}|g|#env:prod,mode:{mode}' },
+      { level: 'debug', service: 'dd-agent', msg: 'Trace sampled: priority=1 service=battle-bits resource=/api/question/{qid}' },
+      { level: 'debug', service: 'dd-agent', msg: 'APM endpoint check: /v0.4/traces status=200 latency={small}ms' },
+      { level: 'warn', service: 'dd-agent', msg: 'Trace payload approaching batch limit. current_size={lat}KB max=5000KB' },
+      { level: 'info', service: 'cspm', msg: 'Cloud posture evaluation: resource=trivia-app-cdn finding=PASSED benchmark=CIS-1.4.0' },
+      { level: 'info', service: 'cspm', msg: 'CSPM scan cycle complete. resources_evaluated={batch} findings=0 drift_detected=false' },
+      { level: 'info', service: 'asm', msg: 'Application Security: WAF rule evaluated. request_path=/ rule_id=ua0042 action=monitor' },
+      { level: 'info', service: 'asm', msg: 'ASM threat intel enrichment: ip_reputation=clean geo=US category=residential' },
+      { level: 'debug', service: 'logs', msg: 'Log pipeline matched: source=browser index=main status=info bytes={lat}' },
+      { level: 'debug', service: 'logs', msg: 'Structured log emitted: {"service":"trivia","level":"info","question_id":{qid},"event":"render"}' },
+      { level: 'trace', service: 'otel-sdk', msg: 'Baggage propagated: user.session={sid} game.mode={mode}' },
+      { level: 'info', service: 'synthetics', msg: 'Synthetic check passed: test_id=abc-{hex8} location=aws:us-east-1 response_time={small}ms' },
+      { level: 'debug', service: 'dd-rum', msg: 'Error tracking: collecting sourcemap. file=index.html line={qid} col={small}' },
+      { level: 'info', service: 'slo', msg: 'SLO burn rate nominal: slo_id=trivia-availability target=99.9% current=99.97% budget_remaining=82%' },
+      { level: 'info', service: 'ci-vis', msg: 'CI Visibility: pipeline trace received. pipeline=deploy-pages job=deploy status=success' },
+      { level: 'debug', service: 'profiling', msg: 'Continuous profiler snapshot: cpu={small}ms wall={lat}ms alloc={lat}KB gc_pause={tiny}ms' },
+      { level: 'info', service: 'dbm', msg: 'Database Monitoring: query sample collected. query_hash={hex8} duration={small}ms rows={batch}' },
+      { level: 'warn', service: 'dd-agent', msg: 'Event intake rate elevated: {batch} events/sec. Adaptive sampling engaged.' },
+      { level: 'info', service: 'usm', msg: 'Universal Service Monitoring: HTTP flow mapped. client=browser->trivia-api latency_p99={lat}ms' },
+    ];
+
+    function randomHex(len) {
+      return Array.from({ length: len }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+    }
+
+    function formatDebugMsg(template) {
+      return template
+        .replace(/\{lat\}/g, () => (80 + Math.floor(Math.random() * 900)))
+        .replace(/\{small\}/g, () => (1 + Math.floor(Math.random() * 50)))
+        .replace(/\{tiny\}/g, () => Math.floor(Math.random() * 10))
+        .replace(/\{batch\}/g, () => (2 + Math.floor(Math.random() * 30)))
+        .replace(/\{hex8\}/g, () => randomHex(8))
+        .replace(/\{hex16\}/g, () => randomHex(16))
+        .replace(/\{sid\}/g, () => randomHex(12))
+        .replace(/\{score\}/g, () => (gameMode === 'jeopardy' ? jeopardyScore : score))
+        .replace(/\{mode\}/g, () => gameMode)
+        .replace(/\{qid\}/g, () => Math.floor(Math.random() * 50) + 1);
+    }
+
+    function getTimestamp() {
+      const now = new Date();
+      return now.toISOString().replace('T', ' ').replace('Z', '');
+    }
+
+    function appendDebugLine() {
+      const output = document.getElementById('debugOutput');
+      if (!output) return;
+
+      const entry = debugMessages[Math.floor(Math.random() * debugMessages.length)];
+      const line = document.createElement('div');
+      line.className = 'debug-line';
+
+      const ts = `<span class="timestamp">${getTimestamp()}</span>`;
+      const level = `<span class="level-${entry.level}">[${entry.level.toUpperCase().padEnd(5)}]</span>`;
+      const svc = `<span class="service">${entry.service}</span>`;
+      const msg = formatDebugMsg(entry.msg);
+
+      line.innerHTML = `${ts} ${level} ${svc} ${msg}`;
+      output.appendChild(line);
+
+      // Keep max 200 lines
+      while (output.children.length > 200) {
+        output.removeChild(output.firstChild);
+      }
+
+      // Auto-scroll to bottom
+      output.scrollTop = output.scrollHeight;
+    }
+
+    // Start emitting debug messages
+    function startDebugTerminal() {
+      // Initial burst of lines
+      for (let i = 0; i < 8; i++) {
+        setTimeout(appendDebugLine, i * 150);
+      }
+      // Then emit at random intervals
+      function scheduleNext() {
+        const delay = 800 + Math.random() * 2500;
+        setTimeout(() => {
+          appendDebugLine();
+          // Occasionally burst 2-3 lines quickly
+          if (Math.random() < 0.25) {
+            setTimeout(appendDebugLine, 100 + Math.random() * 200);
+            if (Math.random() < 0.4) {
+              setTimeout(appendDebugLine, 250 + Math.random() * 200);
+            }
+          }
+          scheduleNext();
+        }, delay);
+      }
+      scheduleNext();
+    }
+
+    startDebugTerminal();
+  </script>
+</body>
+</html>

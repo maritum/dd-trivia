@@ -1,0 +1,604 @@
+ocsf_trivia_game:
+  metadata:
+    title: "OCSF & Datadog Security Master Challenge"
+    version: "1.0"
+  questions:
+    - id: 1
+      value: 100
+      difficulty: "Easy"
+      question: "Which of these best describes what OCSF is?"
+      options:
+        A: "A proprietary firewall software from AWS"
+        B: "An open-source framework for normalizing security log data"
+        C: "A government agency that tracks cybercriminals"
+        D: "A programming language used to write malware"
+      answer: "B"
+      reference: "https://schema.ocsf.io/"
+
+    - id: 2
+      value: 200
+      difficulty: "Easy"
+      question: "Which Datadog open-source project is designed to list and easily reproduce common attack techniques in the cloud?"
+      options:
+        A: "KubeHound"
+        B: "GuardDog"
+        C: "Stratus Red Team"
+        D: "Orchestrion"
+      answer: "C"
+      reference: "https://github.com/DataDog/stratus-red-team"
+
+    - id: 3
+      value: 300
+      difficulty: "Easy"
+      question: "In the OCSF taxonomy, which category would contain events related to user logins and account modifications?"
+      options:
+        A: "System Activity"
+        B: "Network Activity"
+        C: "Identity & Access Management"
+        D: "Discovery"
+      answer: "C"
+      reference: "https://schema.ocsf.io/categories/iam"
+
+    - id: 4
+      value: 400
+      difficulty: "Easy"
+      question: "Which Datadog component runs as root on Linux to perform eBPF-based system monitoring?"
+      options:
+        A: "Security Agent"
+        B: "Process Agent"
+        C: "System Probe"
+        D: "Trace Agent"
+      answer: "C"
+      reference: "https://docs.datadoghq.com/network_monitoring/performance/setup/#system-probe"
+
+    - id: 5
+      value: 500
+      difficulty: "Easy"
+      question: "What is the primary function of the OCSF Processor in Datadog Cloud SIEM?"
+      options:
+        A: "To encrypt logs before storage"
+        B: "To map incoming logs to a common vendor-neutral security schema"
+        C: "To delete logs that are not suspicious"
+        D: "To bypass standard log management pipelines"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/logs/log_configuration/processors/?tab=ocsf#ocsf-processor"
+
+    - id: 6
+      value: 600
+      difficulty: "Medium"
+      question: "Which OCSF Class ID corresponds to 'File System Activity'?"
+      options:
+        A: "1001"
+        B: "1007"
+        C: "3002"
+        D: "4001"
+      answer: "A"
+      reference: "https://schema.ocsf.io/classes/file_system_activity"
+
+    - id: 7
+      value: 700
+      difficulty: "Medium"
+      question: "Which tool uses a graph database (JanusGraph) to map attack paths in Kubernetes clusters?"
+      options:
+        A: "MKAT"
+        B: "KubeHound"
+        C: "Stratus Red Team"
+        D: "Threatest"
+      answer: "B"
+      reference: "https://github.com/DataDog/KubeHound"
+
+    - id: 8
+      value: 800
+      difficulty: "Medium"
+      question: "What does the OCSF 'Cloud Profile' add to an existing event class?"
+      options:
+        A: "Automated remediation scripts"
+        B: "Cloud-specific metadata like account IDs and regions"
+        C: "A list of known malicious IP addresses"
+        D: "Custom encryption keys"
+      answer: "B"
+      reference: "https://schema.ocsf.io/profiles/cloud"
+
+    - id: 9
+      value: 900
+      difficulty: "Medium"
+      question: "Which Datadog open-source project acts as a REPL for detection engineering by generating cloud audit log datasets?"
+      options:
+        A: "Stratus Red Team"
+        B: "Grimoire"
+        C: "GuardDog"
+        D: "Threatest"
+      answer: "B"
+      reference: "https://github.com/DataDog/grimoire"
+
+    - id: 10
+      value: 1000
+      difficulty: "Medium"
+      question: "In OCSF Enums, which integer value is conventionally used for 'Unknown'?"
+      options:
+        A: "-1"
+        B: "0"
+        C: "99"
+        D: "255"
+      answer: "B"
+      reference: "https://schema.ocsf.io/introduction#enums"
+
+    - id: 11
+      value: 1500
+      difficulty: "Medium"
+      question: "In OCSF, what integer value is conventionally used for 'Other'?"
+      options:
+        A: "-1"
+        B: "0"
+        C: "1"
+        D: "99"
+      answer: "D"
+      reference: "https://schema.ocsf.io/introduction#enums"
+
+    - id: 12
+      value: 2000
+      difficulty: "Medium"
+      question: "Which Datadog project is a CLI tool that scans PyPI and npm packages for malicious heuristics?"
+      options:
+        A: "KubeHound"
+        B: "GuardDog"
+        C: "Grimoire"
+        D: "HASH"
+      answer: "B"
+      reference: "https://github.com/DataDog/guarddog"
+
+    - id: 13
+      value: 2500
+      difficulty: "Medium"
+      question: "What is the purpose of the Datadog project 'Threatest'?"
+      options:
+        A: "To scan container images for malware"
+        B: "To perform end-to-end testing of threat detection rules"
+        C: "To provide a honeypot for attackers"
+        D: "To automate the deployment of WAF rules"
+      answer: "B"
+      reference: "https://github.com/DataDog/threatest"
+
+    - id: 14
+      value: 3000
+      difficulty: "Medium"
+      question: "Which Datadog agent binary is responsible for metrics aggregation and core infrastructure checks?"
+      options:
+        A: "Security Agent"
+        B: "Process Agent"
+        C: "Core Agent"
+        D: "Trace Agent"
+      answer: "C"
+      reference: "https://docs.datadoghq.com/agent/guide/agent-architecture/"
+
+    - id: 15
+      value: 3500
+      difficulty: "Medium"
+      question: "In the OCSF Findings category, which class ID represents a 'Detection Finding'?"
+      options:
+        A: "2001"
+        B: "2002"
+        C: "2004"
+        D: "2005"
+      answer: "C"
+      reference: "https://schema.ocsf.io/classes/detection_finding"
+
+    - id: 16
+      value: 4000
+      difficulty: "Hard"
+      question: "How is the type_uid calculated in the OCSF framework?"
+      options:
+        A: "class_uid + category_uid"
+        B: "class_uid * 100 + activity_id"
+        C: "The Unix timestamp of the event"
+        D: "A random UUID"
+      answer: "B"
+      reference: "https://schema.ocsf.io/introduction#type_uid"
+
+    - id: 17
+      value: 4500
+      difficulty: "Hard"
+      question: "Which OCSF Category Range is assigned to 'Network Activity'?"
+      options:
+        A: "1000-1999"
+        B: "2000-2999"
+        C: "3000-3999"
+        D: "4000-4999"
+      answer: "D"
+      reference: "https://schema.ocsf.io/categories/network_activity"
+
+    - id: 18
+      value: 5000
+      difficulty: "Hard"
+      question: "What is the 'sibling string' in the Datadog OCSF Processor?"
+      options:
+        A: "A backup of the log stored on a separate disk"
+        B: "A human-readable label automatically populated for an ENUM integer ID"
+        C: "A unique hash used to link logs from different sources"
+        D: "The original raw message before processing"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/logs/log_configuration/processors/?tab=ocsf#ocsf-processor"
+
+    - id: 19
+      value: 6000
+      difficulty: "Hard"
+      question: "Which open-source project uses 'Juice Shop' as its primary target for emulating threats?"
+      options:
+        A: "Stratus Red Team"
+        B: "AppSec Threat Emulation Project"
+        C: "MKAT"
+        D: "HASH"
+      answer: "B"
+      reference: "https://github.com/DataDog/appsec-threat-emulation"
+
+    - id: 20
+      value: 7000
+      difficulty: "Hard"
+      question: "In Datadog's Security Language (SECL), which operator is used for network boundary checks?"
+      options:
+        A: "in list"
+        B: "in CIDR"
+        C: "matches regex"
+        D: "parent of"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/security/default_rules/secl-syntax-reference/"
+
+    - id: 21
+      value: 8000
+      difficulty: "Hard"
+      question: "Which Datadog project is a modular honeypot framework used to identify exploitation in the wild?"
+      options:
+        A: "MKAT"
+        B: "HASH"
+        C: "Orchestrion"
+        D: "KubeHound"
+      answer: "B"
+      reference: "https://github.com/DataDog/hash"
+
+    - id: 22
+      value: 9000
+      difficulty: "Hard"
+      question: "In OCSF, which suffix is used for attributes that contain a globally unique identifier (UUID)?"
+      options:
+        A: "_uid"
+        B: "_uuid"
+        C: "_id"
+        D: "_name"
+      answer: "B"
+      reference: "https://schema.ocsf.io/introduction#naming-conventions"
+
+    - id: 23
+      value: 10000
+      difficulty: "Hard"
+      question: "Which OCSF Class ID corresponds to 'Authentication'?"
+      options:
+        A: "3001"
+        B: "3002"
+        C: "3004"
+        D: "4001"
+      answer: "B"
+      reference: "https://schema.ocsf.io/classes/authentication"
+
+    - id: 24
+      value: 12000
+      difficulty: "Hard"
+      question: "The MKAT project identifies dangerous trust relationships in EKS, specifically testing access to which service?"
+      options:
+        A: "S3"
+        B: "IAM"
+        C: "Instance Metadata Service (IMDS)"
+        D: "CloudWatch"
+      answer: "C"
+      reference: "https://github.com/DataDog/mkat"
+
+    - id: 25
+      value: 14000
+      difficulty: "Hard"
+      question: "In SECL, which operator is recommended for matching path families because it is faster than regex?"
+      options:
+        A: "=="
+        B: "~"
+        C: "=~"
+        D: "in"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/security/cloud_workload_security/agent_expressions/?tab=linux"
+
+    - id: 26
+      value: 16000
+      difficulty: "Hard"
+      question: "Which Datadog Agent binary is responsible for security signal management and active protection?"
+      options:
+        A: "Core Agent"
+        B: "Trace Agent"
+        C: "Security Agent"
+        D: "Process Agent"
+      answer: "C"
+      reference: "https://docs.datadoghq.com/agent/guide/agent-architecture/"
+
+    - id: 27
+      value: 18000
+      difficulty: "Hard"
+      question: "What prefix is used in OCSF for attributes that refer to a source event's literal value?"
+      options:
+        A: "src_"
+        B: "ref_"
+        C: "raw_"
+        D: "orig_"
+      answer: "B"
+      reference: "https://schema.ocsf.io/introduction#naming-conventions"
+
+    - id: 28
+      value: 20000
+      difficulty: "Hard"
+      question: "Which Datadog tool automatically instruments Go applications at build time?"
+      options:
+        A: "Stratus Red Team"
+        B: "MKAT"
+        C: "Orchestrion"
+        D: "Grimoire"
+      answer: "C"
+      reference: "https://github.com/DataDog/orchestrion"
+
+    - id: 29
+      value: 25000
+      difficulty: "Hard"
+      question: "What is the OCSF Class ID for 'Process Activity'?"
+      options:
+        A: "1001"
+        B: "1005"
+        C: "1007"
+        D: "4001"
+      answer: "C"
+      reference: "https://schema.ocsf.io/classes/process_activity"
+
+    - id: 30
+      value: 30000
+      difficulty: "Hard"
+      question: "In OCSF, Category 3 represents what?"
+      options:
+        A: "System Activity"
+        B: "Findings"
+        C: "Identity and Access Management"
+        D: "Network Activity"
+      answer: "C"
+      reference: "https://schema.ocsf.io/categories/iam"
+
+    - id: 31
+      value: 35000
+      difficulty: "Advanced"
+      question: "Which OCSF Class ID represents 'API Activity'?"
+      options:
+        A: "6001"
+        B: "6003"
+        C: "6005"
+        D: "6007"
+      answer: "B"
+      reference: "https://schema.ocsf.io/classes/api_activity"
+
+    - id: 32
+      value: 40000
+      difficulty: "Advanced"
+      question: "What is the character limit for a header name in a Datadog Reference Table?"
+      options:
+        A: "32"
+        B: "56"
+        C: "64"
+        D: "128"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/logs/guide/reference-tables/"
+
+    - id: 33
+      value: 45000
+      difficulty: "Advanced"
+      question: "Which DDSQL function extracts the first substring matching a regular expression?"
+      options:
+        A: "REGEXMATCH"
+        B: "REGEXEXTRACT"
+        C: "REGEXCOUNT"
+        D: "SUBSTRING"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/dashboards/functions/ddsql/"
+
+    - id: 34
+      value: 50000
+      difficulty: "Advanced"
+      question: "In OCSF, what suffix is used for attributes containing a timestamp?"
+      options:
+        A: "_ts"
+        B: "_time"
+        C: "_date"
+        D: "_clock"
+      answer: "B"
+      reference: "https://schema.ocsf.io/introduction#naming-conventions"
+
+    - id: 35
+      value: 55000
+      difficulty: "Advanced"
+      question: "What does an outcome_id of 1 typically represent in OCSF?"
+      options:
+        A: "Success"
+        B: "Failure"
+        C: "Unknown"
+        D: "Other"
+      answer: "A"
+      reference: "https://schema.ocsf.io/objects/outcome"
+
+    - id: 36
+      value: 60000
+      difficulty: "Advanced"
+      question: "The Datadog FIPS Agent is natively built with modules meeting which standard?"
+      options:
+        A: "ISO 27001"
+        B: "FIPS 140-2"
+        C: "SOC 2 Type II"
+        D: "PCI-DSS"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/agent/guide/fips-compliance/"
+
+    - id: 37
+      value: 65000
+      difficulty: "Advanced"
+      question: "Which OCSF Class ID corresponds to 'Network Activity'?"
+      options:
+        A: "1001"
+        B: "3002"
+        C: "4001"
+        D: "6003"
+      answer: "C"
+      reference: "https://schema.ocsf.io/classes/network_activity"
+
+    - id: 38
+      value: 70000
+      difficulty: "Advanced"
+      question: "Which open-source project from Datadog prevents the installation of malicious npm and PyPI packages?"
+      options:
+        A: "GuardDog"
+        B: "Supply-Chain Firewall (SCFW)"
+        C: "Threatest"
+        D: "Stratus Red Team"
+      answer: "B"
+      reference: "https://github.com/DataDog/scfw"
+
+    - id: 39
+      value: 75000
+      difficulty: "Advanced"
+      question: "In OCSF, the Findings category includes which class ID for 'Vulnerability Findings'?"
+      options:
+        A: "2001"
+        B: "2002"
+        C: "2004"
+        D: "2006"
+      answer: "B"
+      reference: "https://schema.ocsf.io/classes/vulnerability_finding"
+
+    - id: 40
+      value: 80000
+      difficulty: "Advanced"
+      question: "What three standard tags are part of Unified Service Tagging?"
+      options:
+        A: "host, team, account"
+        B: "env, service, version"
+        C: "region, az, cluster"
+        D: "app, owner, severity"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/getting_started/tagging/unified_service_tagging/"
+
+    - id: 41
+      value: 90000
+      difficulty: "Expert"
+      question: "Who is the primary author and maintainer of Stratus Red Team at Datadog?"
+      options:
+        A: "Emilio Escobar"
+        B: "Christophe Tafani-Dereeper"
+        C: "Ryan Marcotte Cobb"
+        D: "Dakota Riley"
+      answer: "B"
+      reference: "https://github.com/DataDog/stratus-red-team/graphs/contributors"
+
+    - id: 42
+      value: 100000
+      difficulty: "Expert"
+      question: "Which DDSQL function evaluates multiple conditions and returns the value of the first true condition?"
+      options:
+        A: "IF"
+        B: "IFS"
+        C: "CASE"
+        D: "AND"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/dashboards/functions/ddsql/"
+
+    - id: 43
+      value: 125000
+      difficulty: "Expert"
+      question: "In OCSF, which suffix is used for attributes containing an IP address?"
+      options:
+        A: "_addr"
+        B: "_ip"
+        C: "_host"
+        D: "_endpoint"
+      answer: "B"
+      reference: "https://schema.ocsf.io/introduction#naming-conventions"
+
+    - id: 44
+      value: 150000
+      difficulty: "Expert"
+      question: "Which Datadog feature uses internal machine learning models to identify human names in logs?"
+      options:
+        A: "Cloud SIEM"
+        B: "Sensitive Data Scanner"
+        C: "ASM"
+        D: "CWS"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/sensitive_data_scanner/"
+
+    - id: 45
+      value: 175000
+      difficulty: "Expert"
+      question: "What is the OCSF Class ID for 'Account Change'?"
+      options:
+        A: "3001"
+        B: "3002"
+        C: "3004"
+        D: "3005"
+      answer: "A"
+      reference: "https://schema.ocsf.io/classes/account_change"
+
+    - id: 46
+      value: 200000
+      difficulty: "Expert"
+      question: "Which project's research helped identify OIDC authentication flaws in GitHub-to-AWS keyless authentication?"
+      options:
+        A: "Datadog Security Labs"
+        B: "MITRE ATT&CK"
+        C: "Atomic Red Team"
+        D: "CloudGoat"
+      answer: "A"
+      reference: "https://securitylabs.datadoghq.com/"
+
+    - id: 47
+      value: 250000
+      difficulty: "Expert"
+      question: "In OCSF, Category 6 corresponds to which high-level grouping?"
+      options:
+        A: "Findings"
+        B: "Application Activity"
+        C: "Network Activity"
+        D: "Discovery"
+      answer: "B"
+      reference: "https://schema.ocsf.io/categories/application_activity"
+
+    - id: 48
+      value: 500000
+      difficulty: "Expert"
+      question: "Which SECL variable would you use to anchor on process ancestry to reduce noise?"
+      options:
+        A: "process.parent.name"
+        B: "process.ancestors.file.name"
+        C: "event.origin"
+        D: "process.created_at"
+      answer: "B"
+      reference: "https://docs.datadoghq.com/security/cloud_workload_security/agent_expressions/"
+
+    - id: 49
+      value: 750000
+      difficulty: "Expert"
+      question: "What OCSF Class ID is used for 'HTTP Activity'?"
+      options:
+        A: "4001"
+        B: "4002"
+        C: "4003"
+        D: "4007"
+      answer: "B"
+      reference: "https://schema.ocsf.io/classes/http_activity"
+
+    - id: 50
+      value: 1000000
+      difficulty: "Expert"
+      question: "Which research finding published by Datadog Security Labs in 2024 uncovered gaps in BotUpdateOperation events?"
+      options:
+        A: "S3 Ransomware Patterns"
+        B: "Microsoft Copilot Studio logging gaps"
+        C: "TeamTNT Doppelgänger"
+        D: "AWS IAM OIDC Flaws"
+      answer: "B"
+      reference: "https://securitylabs.datadoghq.com/articles/microsoft-copilot-studio-logging-gaps/"

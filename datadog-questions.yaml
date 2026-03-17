@@ -1,0 +1,207 @@
+metadata:
+  title: "Datadog Heritage & Milestones Trivia"
+  version: "1.0"
+questions:
+  - id: 1
+    value: 100
+    difficulty: "Easy"
+    question: "Who are the two co-founders of Datadog?"
+    options:
+      A: "Jeff Bezos and Werner Vogels"
+      B: "Olivier Pomel and Alexis Lê-Quôc"
+      C: "Stewart Butterfield and Cal Henderson"
+      D: "Marc Benioff and Parker Harris"
+    answer: "B"
+    reference: "https://www.datadoghq.com/about/"
+
+  - id: 2
+    value: 200
+    difficulty: "Easy"
+    question: "In what year was Datadog founded?"
+    options:
+      A: "2005"
+      B: "2010"
+      C: "2015"
+      D: "2019"
+    answer: "B"
+    reference: "https://v1.crunchbase.com/organization/datadog"
+
+  - id: 3
+    value: 300
+    difficulty: "Easy"
+    question: "What is the stock ticker symbol for Datadog on the NASDAQ?"
+    options:
+      A: "DOG"
+      B: "DATA"
+      C: "DDOG"
+      D: "DTDG"
+    answer: "C"
+    reference: "https://www.nasdaq.com/market-activity/stocks/ddog"
+
+  - id: 4
+    value: 400
+    difficulty: "Easy"
+    question: "Where is Datadog's global headquarters located?"
+    options:
+      A: "San Francisco, CA"
+      B: "Seattle, WA"
+      C: "New York City, NY"
+      D: "Austin, TX"
+    answer: "C"
+    reference: "https://www.datadoghq.com/about/contact/"
+
+  - id: 5
+    value: 500
+    difficulty: "Easy"
+    question: "What was the original core focus of Datadog when it launched?"
+    options:
+      A: "Cloud SIEM and Security"
+      B: "Infrastructure Monitoring and Observability"
+      C: "Customer Relationship Management (CRM)"
+      D: "Video Conferencing"
+    answer: "B"
+    reference: "https://www.datadoghq.com/blog/datadog-infrastructure-monitoring-announcement/"
+
+  - id: 6
+    value: 600
+    difficulty: "Medium"
+    question: "Before founding Datadog, the founders worked together at which educational technology company?"
+    options:
+      A: "Coursera"
+      B: "Wireless Generation"
+      C: "Blackboard"
+      D: "Khan Academy"
+    answer: "B"
+    reference: "https://www.forbes.com/sites/alexkonrad/2019/09/19/datadog-ipo-cloud-monitoring-success/"
+
+  - id: 7
+    value: 700
+    difficulty: "Medium"
+    question: "The name 'Datadog' originated from a specific production server named 'Data Dog' at which previous company?"
+    options:
+      A: "IBM"
+      B: "Wireless Generation"
+      C: "Sun Microsystems"
+      D: "Oracle"
+    answer: "B"
+    reference: "https://www.datadoghq.com/blog/engineering/the-history-of-datadog/"
+
+  - id: 8
+    value: 800
+    difficulty: "Medium"
+    question: "In which year did Datadog have its Initial Public Offering (IPO)?"
+    options:
+      A: "2017"
+      B: "2018"
+      C: "2019"
+      D: "2020"
+    answer: "C"
+    reference: "https://investors.datadoghq.com/news-releases/news-release-details/datadog-announces-pricing-initial-public-offering"
+
+  - id: 9
+    value: 900
+    difficulty: "Medium"
+    question: "Which 2021 acquisition significantly expanded Datadog's capabilities into Application Security (AppSec)?"
+    options:
+      A: "Mortar Data"
+      B: "Madumbo"
+      C: "Sqreen"
+      D: "Seekret"
+    answer: "C"
+    reference: "https://www.datadoghq.com/blog/datadog-to-acquire-sqreen/"
+
+  - id: 10
+    value: 1000
+    difficulty: "Medium"
+    question: "What was Datadog's first major product expansion beyond infrastructure monitoring, launched in 2017?"
+    options:
+      A: "Log Management"
+      B: "Application Performance Monitoring (APM)"
+      C: "Cloud SIEM"
+      D: "Network Performance Monitoring"
+    answer: "B"
+    reference: "https://www.datadoghq.com/blog/announcing-apm-general-availability/"
+
+  - id: 11
+    value: 1500
+    difficulty: "Medium"
+    question: "Which Datadog mascot is a black-and-white dog often seen in marketing materials?"
+    options:
+      A: "Fido"
+      B: "Bits"
+      C: "Rover"
+      D: "Spot"
+    answer: "B"
+    reference: "https://twitter.com/datadoghq/status/1174697960105324545"
+
+  - id: 12
+    value: 2000
+    difficulty: "Hard"
+    question: "Datadog acquired Mortar Data in 2015. What was Mortar Data's primary technology focus?"
+    options:
+      A: "Mobile App Testing"
+      B: "Big Data and Hadoop-as-a-Service"
+      C: "Network Firewalls"
+      D: "Email Encryption"
+    answer: "B"
+    reference: "https://www.datadoghq.com/blog/datadog-acquires-mortar-data/"
+
+  - id: 13
+    value: 2500
+    difficulty: "Hard"
+    question: "Who was the first outside investor to lead Datadog's Series A funding round?"
+    options:
+      A: "Index Ventures"
+      B: "OpenView Venture Partners"
+      C: "RTP Ventures"
+      D: "Amplify Partners"
+    answer: "C"
+    reference: "https://www.crunchbase.com/funding_round/datadog-series-a--4b1f618a"
+
+  - id: 14
+    value: 3000
+    difficulty: "Hard"
+    question: "What was the date of Datadog's IPO on the NASDAQ?"
+    options:
+      A: "September 19, 2019"
+      B: "October 1, 2019"
+      C: "August 15, 2019"
+      D: "December 12, 2018"
+    answer: "A"
+    reference: "https://investors.datadoghq.com/news-releases/news-release-details/datadog-announces-pricing-initial-public-offering"
+
+  - id: 15
+    value: 5000
+    difficulty: "Hard"
+    question: "Which 2022 acquisition brought API observability and deep API discovery capabilities to the Datadog platform?"
+    options:
+      A: "H010"
+      B: "Seekret"
+      C: "CloudPegboard"
+      D: "Cozmos"
+    answer: "B"
+    reference: "https://www.datadoghq.com/blog/datadog-to-acquire-seekret/"
+
+  - id: 16
+    value: 10000
+    difficulty: "Expert"
+    question: "In the early days of Datadog, the founders famously handled all support tickets personally. At what customer count did they finally hire their first dedicated support engineer?"
+    options:
+      A: "50"
+      B: "100"
+      C: "200"
+      D: "500"
+    answer: "B"
+    reference: "https://www.forbes.com/sites/alexkonrad/2019/09/19/datadog-ipo-cloud-monitoring-success/"
+
+  - id: 17
+    value: 25000
+    difficulty: "Expert"
+    question: "Before moving to the New York Times Building, where was Datadog's first 'real' office located in NYC?"
+    options:
+      A: "Union Square"
+      B: "Chelsea"
+      C: "Wall Street"
+      D: "Brooklyn"
+    answer: "A"
+    reference: "https://www.datadoghq.com/blog/engineering/the-history-of-datadog/"
